@@ -183,6 +183,32 @@ button,input,textarea,select{font:inherit}.app{max-width:1480px;margin:auto;padd
 /* The auto-fit floor is intentionally readable; pagination may add a page when needed. */
 </style>
 
+
+<style id="v25PhoneStyles">
+.phone-field{
+  display:grid;
+  grid-template-columns:minmax(155px,0.9fr) minmax(180px,1.1fr);
+  gap:8px;
+}
+.phone-field select,
+.phone-field input{
+  width:100%;
+  border:1px solid #ccd4de;
+  border-radius:10px;
+  padding:10px 12px;
+  background:#fff;
+  outline:none;
+}
+.phone-preview{
+  margin-top:5px;
+  font-size:11px;
+  color:#6d7785;
+}
+@media(max-width:520px){
+  .phone-field{grid-template-columns:1fr}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -199,9 +225,16 @@ button,input,textarea,select{font:inherit}.app{max-width:1480px;margin:auto;padd
       <div class="field"><label>Client / Contact Name</label><input id="clientName"></div>
       <div class="field"><label>Business Name</label><input id="businessName"></div>
       <div class="field"><label>Email</label><input id="clientEmail" type="email"></div>
-      <div class="field"><label>Phone</label><input id="clientPhone"></div>
+      <div class="field">
+        <label>Phone</label>
+        <div class="phone-field">
+          <select id="phoneCountry" aria-label="Phone country code"></select>
+          <input id="clientPhone" inputmode="tel" autocomplete="tel-national" placeholder="(705) 715-6055">
+        </div>
+        <div class="phone-preview" id="phonePreview">+1</div>
+      </div>
       <div class="field"><label>Recommendation Date</label><input id="recDate" type="date"></div>
-      <div class="field"><label>Document Number</label><input id="docNumber"></div>
+      <div class="field"><label>Document Number</label><input id="docNumber" placeholder="JSD-RS-0001" maxlength="11"></div>
       <div class="field"><label>Recommendation / Notes</label><textarea id="notes" placeholder="Why these options are recommended, client needs, scope notes..."></textarea></div>
       <div class="field"><label>Prepared By</label><input id="preparedBy" value="JS Digital Studio"></div>
       <div class="policy-note"><strong>Selection rules:</strong> choose up to <strong>2 Business Bundles</strong>, up to <strong>2 Website Packages</strong>, or up to <strong>2 Branding Packages</strong> within each comparison group. <strong>Business Bundles cannot be combined with Website or Branding Packages.</strong> Website Packages and Branding Packages <strong>can</strong> be combined with each other. Care Plans, add-ons, and Additional Services may still be added to either route.</div>
@@ -290,10 +323,78 @@ const selected=new Map(), priceOverrides=new Map(); const $=id=>document.getElem
 function esc(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function money(n){return new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(Number(n)||0)}
 function todayISO(){return new Date().toISOString().slice(0,10)}
-function newDocNumber(){const d=new Date();return `REC-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(Math.floor(Math.random()*900)+100)}`}
+function newDocNumber(){return 'JSD-RS-0001'}
+function normalizeDocNumber(value){
+  const digits=String(value||'').replace(/\D/g,'').slice(-4);
+  return `JSD-RS-${String(Number(digits||1)).padStart(4,'0')}`;
+}
 function flatFeatures(x){return [...(x.packageGroups||[]).flatMap(g=>[g.name,...g.features]),...(x.generalFeatures||[]),...(x.features||[])]}
 function billingLabel(x){if(x.billing==='percentage')return x.priceLabel;if(x.billing==='custom'&&(!x.clientPrice||Number(x.clientPrice)<=0))return 'Custom quote';let s=money(x.clientPrice);if(x.billing==='monthly')s+=' / month';if(x.billing==='per page')s+=' / page';if(x.billing==='per listing')s+=' / listing';if(x.billing==='per use')s+=' / use';return s}
-function init(){ $('recDate').value=todayISO();$('docNumber').value=newDocNumber(); const cats=['All',...new Set(catalogData.map(x=>x.category))];$('categoryFilter').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');renderCatalog();renderSummary() }
+
+const PHONE_COUNTRIES=[{"name": "Canada", "code": "1"}, {"name": "United States", "code": "1"}, {"name": "Afghanistan", "code": "93"}, {"name": "Albania", "code": "355"}, {"name": "Algeria", "code": "213"}, {"name": "American Samoa", "code": "1684"}, {"name": "Angola", "code": "244"}, {"name": "Anguilla", "code": "1264"}, {"name": "Antigua And Barbuda", "code": "1268"}, {"name": "Argentina", "code": "54"}, {"name": "Armenia", "code": "374"}, {"name": "Aruba", "code": "297"}, {"name": "Australia", "code": "61"}, {"name": "Austria", "code": "43"}, {"name": "Azerbaijan", "code": "994"}, {"name": "Bahrain", "code": "973"}, {"name": "Bangladesh", "code": "880"}, {"name": "Barbados", "code": "1246"}, {"name": "Belarus", "code": "375"}, {"name": "Belgium", "code": "32"}, {"name": "Belize", "code": "501"}, {"name": "Benin", "code": "229"}, {"name": "Bermuda", "code": "1441"}, {"name": "Bhutan", "code": "975"}, {"name": "Bolivia", "code": "591"}, {"name": "Bosnia And Herzegovina", "code": "387"}, {"name": "Botswana", "code": "267"}, {"name": "Brazil", "code": "55"}, {"name": "British Indian Ocean Territory", "code": "246"}, {"name": "Brunei", "code": "673"}, {"name": "Bulgaria", "code": "359"}, {"name": "Burkina Faso", "code": "226"}, {"name": "Burundi", "code": "257"}, {"name": "Cambodia", "code": "855"}, {"name": "Cameroon", "code": "237"}, {"name": "Cape Verde", "code": "238"}, {"name": "Cayman Islands", "code": "1345"}, {"name": "Central African Republic", "code": "236"}, {"name": "Chad", "code": "235"}, {"name": "Chile", "code": "56"}, {"name": "China", "code": "86"}, {"name": "Christmas Island", "code": "61"}, {"name": "Cocos (Keeling) Islands", "code": "61"}, {"name": "Colombia", "code": "57"}, {"name": "Comoros", "code": "269"}, {"name": "Cook Islands", "code": "682"}, {"name": "Costa Rica", "code": "506"}, {"name": "Croatia", "code": "385"}, {"name": "Cuba", "code": "53"}, {"name": "Cyprus", "code": "357"}, {"name": "Czech Republic", "code": "420"}, {"name": "Democratic Republic Of The Congo", "code": "243"}, {"name": "Denmark", "code": "45"}, {"name": "Djibouti", "code": "253"}, {"name": "Dominica", "code": "1767"}, {"name": "Dominican Republic", "code": "1809"}, {"name": "Dominican Republic", "code": "1829"}, {"name": "Dominican Republic", "code": "1849"}, {"name": "East Timor", "code": "670"}, {"name": "Ecuador", "code": "593"}, {"name": "Egypt", "code": "20"}, {"name": "El Salvador", "code": "503"}, {"name": "Equatorial Guinea", "code": "240"}, {"name": "Eritrea", "code": "291"}, {"name": "Estonia", "code": "372"}, {"name": "Ethiopia", "code": "251"}, {"name": "Falkland Islands", "code": "500"}, {"name": "Faroe Islands", "code": "298"}, {"name": "Federated States Of Micronesia", "code": "691"}, {"name": "Fiji", "code": "679"}, {"name": "Finland", "code": "358"}, {"name": "France", "code": "33"}, {"name": "French Guiana", "code": "594"}, {"name": "French Polynesia", "code": "689"}, {"name": "Gabon", "code": "241"}, {"name": "Georgia", "code": "995"}, {"name": "Germany", "code": "49"}, {"name": "Ghana", "code": "233"}, {"name": "Gibraltar", "code": "350"}, {"name": "Greece", "code": "30"}, {"name": "Greenland", "code": "299"}, {"name": "Grenada", "code": "1473"}, {"name": "Guadeloupe", "code": "590"}, {"name": "Guam", "code": "1671"}, {"name": "Guatemala", "code": "502"}, {"name": "Guernsey", "code": "44"}, {"name": "Guinea", "code": "224"}, {"name": "Guinea-Bissau", "code": "245"}, {"name": "Guyana", "code": "592"}, {"name": "Haiti", "code": "509"}, {"name": "Honduras", "code": "504"}, {"name": "Hong Kong", "code": "852"}, {"name": "Hungary", "code": "36"}, {"name": "Iceland", "code": "354"}, {"name": "India", "code": "91"}, {"name": "Indonesia", "code": "62"}, {"name": "Iran", "code": "98"}, {"name": "Iraq", "code": "964"}, {"name": "Ireland", "code": "353"}, {"name": "Isle Of Man", "code": "44"}, {"name": "Israel", "code": "972"}, {"name": "Italy", "code": "39"}, {"name": "Ivory Coast", "code": "225"}, {"name": "Jamaica", "code": "1876"}, {"name": "Japan", "code": "81"}, {"name": "Jersey", "code": "44"}, {"name": "Jordan", "code": "962"}, {"name": "Kazakhstan", "code": "76"}, {"name": "Kazakhstan", "code": "77"}, {"name": "Kenya", "code": "254"}, {"name": "Kiribati", "code": "686"}, {"name": "Kuwait", "code": "965"}, {"name": "Kyrgyzstan", "code": "996"}, {"name": "Laos", "code": "856"}, {"name": "Latvia", "code": "371"}, {"name": "Lebanon", "code": "961"}, {"name": "Lesotho", "code": "266"}, {"name": "Liberia", "code": "231"}, {"name": "Libya", "code": "218"}, {"name": "Liechtenstein", "code": "423"}, {"name": "Lithuania", "code": "370"}, {"name": "Luxembourg", "code": "352"}, {"name": "Macau", "code": "853"}, {"name": "Madagascar", "code": "261"}, {"name": "Malawi", "code": "265"}, {"name": "Malaysia", "code": "60"}, {"name": "Maldives", "code": "960"}, {"name": "Mali", "code": "223"}, {"name": "Malta", "code": "356"}, {"name": "Marshall Islands", "code": "692"}, {"name": "Martinique", "code": "596"}, {"name": "Mauritania", "code": "222"}, {"name": "Mauritius", "code": "230"}, {"name": "Mayotte", "code": "262"}, {"name": "Mexico", "code": "52"}, {"name": "Moldova", "code": "373"}, {"name": "Monaco", "code": "377"}, {"name": "Mongolia", "code": "976"}, {"name": "Montserrat", "code": "1664"}, {"name": "Morocco", "code": "212"}, {"name": "Mozambique", "code": "258"}, {"name": "Namibia", "code": "264"}, {"name": "Nauru", "code": "674"}, {"name": "Nepal", "code": "977"}, {"name": "Netherlands", "code": "31"}, {"name": "New Caledonia", "code": "687"}, {"name": "New Zealand", "code": "64"}, {"name": "Nicaragua", "code": "505"}, {"name": "Niger", "code": "227"}, {"name": "Nigeria", "code": "234"}, {"name": "Niue", "code": "683"}, {"name": "Norfolk Island", "code": "672"}, {"name": "North Korea", "code": "850"}, {"name": "Northern Mariana Islands", "code": "1670"}, {"name": "Norway", "code": "47"}, {"name": "Oman", "code": "968"}, {"name": "Pakistan", "code": "92"}, {"name": "Palau", "code": "680"}, {"name": "Panama", "code": "507"}, {"name": "Papua New Guinea", "code": "675"}, {"name": "Paraguay", "code": "595"}, {"name": "Peru", "code": "51"}, {"name": "Philippines", "code": "63"}, {"name": "Pitcairn Islands", "code": "64"}, {"name": "Poland", "code": "48"}, {"name": "Portugal", "code": "351"}, {"name": "Puerto Rico", "code": "1787"}, {"name": "Puerto Rico", "code": "1939"}, {"name": "Qatar", "code": "974"}, {"name": "Republic Of Macedonia", "code": "389"}, {"name": "Republic Of The Congo", "code": "242"}, {"name": "Romania", "code": "40"}, {"name": "Russia", "code": "7"}, {"name": "Rwanda", "code": "250"}, {"name": "Réunion", "code": "262"}, {"name": "Saint Helena", "code": "290"}, {"name": "Saint Kitts And Nevis", "code": "1869"}, {"name": "Saint Lucia", "code": "1758"}, {"name": "Saint Pierre And Miquelon", "code": "508"}, {"name": "Saint Vincent And The Grenadines", "code": "1784"}, {"name": "Samoa", "code": "685"}, {"name": "San Marino", "code": "378"}, {"name": "Saudi Arabia", "code": "966"}, {"name": "Senegal", "code": "221"}, {"name": "Serbia", "code": "381"}, {"name": "Seychelles", "code": "248"}, {"name": "Sierra Leone", "code": "232"}, {"name": "Singapore", "code": "65"}, {"name": "Slovakia", "code": "421"}, {"name": "Slovenia", "code": "386"}, {"name": "Solomon Islands", "code": "677"}, {"name": "Somalia", "code": "252"}, {"name": "South Africa", "code": "27"}, {"name": "South Georgia", "code": "500"}, {"name": "South Korea", "code": "82"}, {"name": "South Sudan", "code": "211"}, {"name": "Spain", "code": "34"}, {"name": "Sri Lanka", "code": "94"}, {"name": "Sudan", "code": "249"}, {"name": "Suriname", "code": "597"}, {"name": "Svalbard And Jan Mayen", "code": "4779"}, {"name": "Swaziland", "code": "268"}, {"name": "Sweden", "code": "46"}, {"name": "Switzerland", "code": "41"}, {"name": "Syria", "code": "963"}, {"name": "São Tomé And Príncipe", "code": "239"}, {"name": "Taiwan", "code": "886"}, {"name": "Tajikistan", "code": "992"}, {"name": "Tanzania", "code": "255"}, {"name": "Thailand", "code": "66"}, {"name": "The Bahamas", "code": "1242"}, {"name": "The Gambia", "code": "220"}, {"name": "Togo", "code": "228"}, {"name": "Tokelau", "code": "690"}, {"name": "Tonga", "code": "676"}, {"name": "Trinidad And Tobago", "code": "1868"}, {"name": "Tunisia", "code": "216"}, {"name": "Turkey", "code": "90"}, {"name": "Turkmenistan", "code": "993"}, {"name": "Tuvalu", "code": "688"}, {"name": "Uganda", "code": "256"}, {"name": "Ukraine", "code": "380"}, {"name": "United Arab Emirates", "code": "971"}, {"name": "United Kingdom", "code": "44"}, {"name": "Uruguay", "code": "598"}, {"name": "Uzbekistan", "code": "998"}, {"name": "Vanuatu", "code": "678"}, {"name": "Venezuela", "code": "58"}, {"name": "Vietnam", "code": "84"}, {"name": "Wallis And Futuna", "code": "681"}, {"name": "Western Sahara", "code": "212"}, {"name": "Yemen", "code": "967"}, {"name": "Zambia", "code": "260"}, {"name": "Zimbabwe", "code": "263"}];
+
+function phoneOptionLabel(c){
+  return `${c.name} (+${c.code})`;
+}
+function populatePhoneCountries(){
+  const select=$('phoneCountry');
+  select.innerHTML=PHONE_COUNTRIES.map(c=>`<option value="${esc(c.code)}">${esc(phoneOptionLabel(c))}</option>`).join('');
+  // Canada is the default because the requested client format uses +1.
+  select.value='1';
+}
+function digitsOnly(value){return String(value||'').replace(/\D/g,'')}
+function formatNorthAmericanNumber(value){
+  const d=digitsOnly(value).slice(0,10);
+  if(!d)return '';
+  if(d.length<=3)return `(${d}`;
+  if(d.length<=6)return `(${d.slice(0,3)}) ${d.slice(3)}`;
+  return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+}
+function formatGenericLocalNumber(value){
+  const d=digitsOnly(value).slice(0,15);
+  if(!d)return '';
+  // Readable fallback for non-NANP countries without pretending every
+  // country's national grouping rules are identical.
+  const groups=[];
+  let i=0;
+  while(i<d.length){
+    const remaining=d.length-i;
+    const size=remaining>8?3:(remaining>4?3:remaining);
+    groups.push(d.slice(i,i+size));
+    i+=size;
+  }
+  return groups.join(' ');
+}
+function formattedPhone(){
+  const code=$('phoneCountry').value||'1';
+  const local=$('clientPhone').value.trim();
+  if(!local)return `+${code}`;
+  return `+${code} ${local}`.trim();
+}
+function updatePhoneFormatting(){
+  const code=$('phoneCountry').value||'1';
+  const input=$('clientPhone');
+  const raw=input.value;
+  input.value=code==='1'?formatNorthAmericanNumber(raw):formatGenericLocalNumber(raw);
+  $('phonePreview').textContent=formattedPhone();
+}
+
+function init(){
+  $('recDate').value=todayISO();
+  $('docNumber').value=newDocNumber();
+  populatePhoneCountries();
+  updatePhoneFormatting();
+
+  $('phoneCountry').addEventListener('change',updatePhoneFormatting);
+  $('clientPhone').addEventListener('input',updatePhoneFormatting);
+  $('clientPhone').addEventListener('blur',updatePhoneFormatting);
+  $('docNumber').addEventListener('blur',()=>{$('docNumber').value=normalizeDocNumber($('docNumber').value)});
+
+  const cats=['All',...new Set(catalogData.map(x=>x.category))];
+  $('categoryFilter').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  renderCatalog();
+  renderSummary();
+}
 function visibleClientFeatures(x){
   return (x.features||[])
     .filter(f=>!/\:\s*Not included\s*$/i.test(f))
@@ -571,7 +672,7 @@ function buildSheetLayout(){
       <div><strong>Prepared For</strong>${esc($('clientName').value||'—')}</div>
       <div><strong>Business</strong>${esc($('businessName').value||'—')}</div>
       <div><strong>Email</strong>${esc($('clientEmail').value||'—')}</div>
-      <div><strong>Phone</strong>${esc($('clientPhone').value||'—')}</div>
+      <div><strong>Phone</strong>${esc($('clientPhone').value?formattedPhone():'—')}</div>
       <div><strong>Date</strong>${esc(dateVal||'—')}</div>
       <div><strong>Document No.</strong>${esc($('docNumber').value||'—')}</div>
     </div>
@@ -767,7 +868,7 @@ function downloadPDF(){
   setTimeout(()=>window.print(),250);
 }
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing-recommendation'));
-$('search').addEventListener('input',renderCatalog);$('categoryFilter').addEventListener('change',renderCatalog);$('previewBtn').addEventListener('click',openPreview);$('pdfBtn').addEventListener('click',downloadPDF);$('modalPdf').addEventListener('click',downloadPDF);$('closeModal').addEventListener('click',closePreview);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closePreview()});$('clearBtn').addEventListener('click',()=>{if(!confirm('Clear client details and selected recommendations?'))return;selected.clear();priceOverrides.clear();['clientName','businessName','clientEmail','clientPhone','notes'].forEach(id=>$(id).value='');$('recDate').value=todayISO();$('docNumber').value=newDocNumber();renderCatalog();renderSummary()});init();
+$('search').addEventListener('input',renderCatalog);$('categoryFilter').addEventListener('change',renderCatalog);$('previewBtn').addEventListener('click',openPreview);$('pdfBtn').addEventListener('click',downloadPDF);$('modalPdf').addEventListener('click',downloadPDF);$('closeModal').addEventListener('click',closePreview);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closePreview()});$('clearBtn').addEventListener('click',()=>{if(!confirm('Clear client details and selected recommendations?'))return;selected.clear();priceOverrides.clear();['clientName','businessName','clientEmail','clientPhone','notes'].forEach(id=>$(id).value='');$('phoneCountry').value='1';updatePhoneFormatting();$('recDate').value=todayISO();$('docNumber').value=newDocNumber();renderCatalog();renderSummary()});init();
 </script>
 </body></html><style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
