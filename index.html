@@ -907,7 +907,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     });
     if (!pick && list[0]) { pick = list[0]; from = pick.primaryEmailAddress || pick.mailboxAddress; }
     if (!pick) throw new Error('No Zoho Mail account found for this sign-in.');
-    z.accountId = pick.accountId; z.fromAddress = from; z.me = pick.primaryEmailAddress || from; zohoSet(z);
+    var sd = (pick.sendMailDetails || []).filter(function (m) { return String(m.fromAddress || '').toLowerCase() === String(from).toLowerCase(); })[0];
+    z.accountId = pick.accountId; z.fromAddress = from; z.fromName = (sd && sd.displayName) || pick.displayName || STUDIO.brand; z.me = pick.primaryEmailAddress || from; zohoSet(z);
     return z;
   }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -927,7 +928,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
       var msg = { fromAddress: z.fromAddress, toAddress: to, subject: $('mailSubject').value, content: '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">' + html + '</div>', mailFormat: 'html', askReceipt: 'no',
         attachments: [{ storeName: att.storeName, attachmentPath: att.attachmentPath, attachmentName: att.attachmentName || name }] };
       if ($('zohoCc').checked && z.me && z.me.toLowerCase() !== to.toLowerCase()) msg.bccAddress = z.me;
-      await zfetch(z, '/accounts/' + z.accountId + '/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+      // Send with the display name (e.g. "JS DreamWorks <info@...>") so it doesn't show as "info". Fall back to the bare address if Zoho refuses that form.
+      var named = Object.assign({}, msg, { fromAddress: (z.fromName || STUDIO.brand).replace(/[<>"]/g, '') + ' <' + z.fromAddress + '>' });
+      try { await zfetch(z, '/accounts/' + z.accountId + '/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(named) }); }
+      catch (err) { if (err.status === 401) throw err; await zfetch(z, '/accounts/' + z.accountId + '/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) }); }
       $('mailDlg').hidden = true; A().saveIt('sent');
       status('Sent \u2713 Emailed ' + name + ' to ' + to + ' from ' + z.fromAddress + savedNote() + '.');
     } catch (e) {
