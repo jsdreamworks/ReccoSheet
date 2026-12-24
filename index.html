@@ -155,6 +155,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pill--quote { background: rgba(194,124,69,.16); color: #8C4F24; }
 .pill--invoice { background: rgba(30,35,40,.1); color: #1E2328; }
 @media (max-width: 760px) { .saved thead { display: none; } .saved tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); } .saved td { border: 0; padding: 0; } .saved td.acts-cell { grid-column: 1 / -1; } }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+.seg button { font: inherit; font-weight: 600; padding: .6rem 1.2rem; border-radius: 999px; border: 1px solid #C9BFAE; background: #fff; color: var(--ink); cursor: pointer; }
+.seg button[aria-selected="true"] { background: var(--char); color: var(--copper-l); border-color: var(--char); }
+.seg__n { display: inline-block; min-width: 1.5em; padding: 0 .4em; margin-left: 4px; border-radius: 999px; background: rgba(194,124,69,.18); font-size: .78rem; }
 .lock { max-width: 520px; margin: 40px auto 0; }
 .lock ol { padding-left: 1.2rem; font-size: .9rem; }
 .lock .err-line { color: var(--error); font-size: .88rem; min-height: 1.2em; margin-top: 8px; }
@@ -301,14 +305,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
   <section class="panel view" id="view-saved" hidden aria-labelledby="saved-title" style="margin-top:20px">
     <h2 id="saved-title">Saved documents</h2>
     <p class="hint">Stored in your private GitHub repository, so they show up on any device you unlock. Emails sent through Zoho also stay in your Zoho Sent folder.</p>
+    <div class="seg" role="tablist" aria-label="Document type">
+      <button type="button" role="tab" data-type="quote" aria-selected="true">Price quotes <span class="seg__n"></span></button>
+      <button type="button" role="tab" data-type="invoice" aria-selected="false">Invoices <span class="seg__n"></span></button>
+      <button type="button" role="tab" data-type="rec" aria-selected="false">Recommendations <span class="seg__n"></span></button>
+    </div>
     <div class="saved-bar">
       <input type="search" id="s_q" placeholder="Search by client, business or number" aria-label="Search saved documents">
-      <select id="s_type" aria-label="Show"><option value="">All types</option><option value="rec">Recommendations</option><option value="quote">Quotes</option><option value="invoice">Invoices</option></select>
       <button class="btn btn--line btn--small" type="button" id="s_backup">Download backup</button>
       <label class="btn btn--line btn--small" style="cursor:pointer">Restore backup<input type="file" id="s_restore" accept="application/json,.json" hidden></label>
     </div>
     <div style="overflow-x:auto"><table class="saved"><thead><tr><th>Type</th><th>Number</th><th>Client</th><th>Date</th><th class="r">Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="s_rows"></tbody></table></div>
-    <p class="hint" id="s_empty" hidden>Nothing saved yet. Press Save on any document. Downloading or emailing one saves it too.</p>
+    <p class="hint" id="s_empty" hidden>Nothing here yet. Press Save on any document. Downloading or emailing one saves it too.</p>
     <div class="status" role="status" aria-live="polite"></div>
   </section>
 
@@ -991,7 +999,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     rec: ['Recommendation Sheet', 'JS Digital Studio · pick what to recommend, then save, print or email the PDF'],
     quote: ['Price Quote', 'Private · build a quote from your catalogue or custom lines'],
     invoice: ['Invoice', 'Private · bill a client, track deposits and what\u2019s paid'],
-    saved: ['Saved documents', 'Private · everything you\u2019ve saved on this device']
+    saved: ['Saved documents', 'Private · your saved quotes, invoices and recommendations']
   };
   function go(mode) {
     if (mode !== 'rec' && !unlocked()) { showLock(mode); return; }
@@ -1305,7 +1313,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   /* ---------- saved list ---------- */
   var TYPE_LABEL = { rec: 'Recommendation', quote: 'Quote', invoice: 'Invoice' };
   function renderSaved() {
-    var q = $('s_q').value.trim().toLowerCase(), ty = $('s_type').value, rows = $('s_rows'); rows.textContent = '';
+    var q = $('s_q').value.trim().toLowerCase(), ty = savedType, rows = $('s_rows'); rows.textContent = '';
+    document.querySelectorAll('.seg [data-type]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.type === ty ? 'true' : 'false'); b.querySelector('.seg__n').textContent = (vault.docs || []).filter(function (x) { return x.type === b.dataset.type; }).length; });
     var list = (vault.docs || []).filter(function (x) { return (!ty || x.type === ty) && (!q || [x.number, x.client, x.business, x.email].join(' ').toLowerCase().indexOf(q) >= 0); });
     list.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
     $('s_empty').hidden = list.length > 0;
@@ -1335,7 +1344,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
       ]));
     });
   }
-  $('s_q').addEventListener('input', renderSaved); $('s_type').addEventListener('change', renderSaved);
+  var savedType = 'quote';
+  $('s_q').addEventListener('input', renderSaved);
+  document.querySelectorAll('.seg [data-type]').forEach(function (b) { b.addEventListener('click', function () { savedType = b.dataset.type; renderSaved(); }); });
   function openSaved(x, copy) {
     if (x.type === 'rec') {
       var d = JSON.parse(JSON.stringify(x.data));
