@@ -116,6 +116,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mail { max-width: 640px; margin: 6vh auto 0; width: 100%; background: var(--ivory); border-radius: 20px; padding: 22px; color: var(--ink); max-height: 86vh; overflow: auto; }
 .mail h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.6rem; font-weight: 600; }
 .mail ol { padding-left: 1.2rem; font-size: .9rem; }
+.zoho { margin: 12px 0 0; }
 .mail .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 </style>
 </head>
@@ -195,6 +196,29 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <p class="hint" id="mailTo"></p>
     <div class="field"><label for="mailSubject">Subject</label><input id="mailSubject"></div>
     <div class="field"><label for="mailBody">Message</label><textarea id="mailBody" style="min-height:180px"></textarea></div>
+    <div class="zoho" id="zohoBox">
+      <div id="zohoOff">
+        <button class="btn btn--copper" type="button" id="zohoConnect">Connect Zoho Mail</button>
+        <p class="hint">Sign in once with your Zoho account to send this email, with the PDF attached, straight from info@jsdreamworks.com. Your draft is kept while you sign in.</p>
+      </div>
+      <div id="zohoOn" hidden>
+        <button class="btn btn--copper" type="button" id="zohoSend">Send via Zoho</button>
+        <p class="hint" id="zohoWho"></p>
+        <label class="check"><input type="checkbox" id="zohoCc" checked> Send a copy to me</label>
+        <button class="btn btn--line btn--small" type="button" id="zohoOut">Disconnect Zoho</button>
+      </div>
+      <details class="hint" style="margin-top:6px"><summary style="cursor:pointer">Zoho region</summary>
+        <select id="zohoDc" style="margin-top:6px;padding:.3rem .5rem;border-radius:8px;border:1px solid #CFC5B4">
+          <option value="https://accounts.zohocloud.ca">Canada (zohocloud.ca)</option>
+          <option value="https://accounts.zoho.com">United States (zoho.com)</option>
+          <option value="https://accounts.zoho.eu">Europe (zoho.eu)</option>
+          <option value="https://accounts.zoho.in">India (zoho.in)</option>
+          <option value="https://accounts.zoho.com.au">Australia (zoho.com.au)</option>
+        </select>
+      </details>
+      <hr style="border:0;border-top:1px solid #E3DACB;margin:14px 0">
+      <p class="hint" style="margin:0 0 4px">Or send another way:</p>
+    </div>
     <div class="btns" id="shareRow" hidden>
       <button class="btn btn--copper" type="button" id="shareBtn">Share PDF to my email app</button>
     </div>
@@ -632,6 +656,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     $('mailTo').textContent = to ? 'To: ' + to : 'No client email added. You can still copy the message.';
     var canShare = !!(navigator.canShare && window.File && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] }));
     $('shareRow').hidden = !canShare; $('shareHint').hidden = !canShare;
+    zohoUi();
     $('mailDlg').hidden = false; $('mailSubject').focus();
   }
   $('emailBtn').addEventListener('click', openMail);
@@ -654,7 +679,97 @@ button, input, select, textarea { font: inherit; color: inherit; }
   });
   $('zohoBtn').addEventListener('click', function () { window.open('https://mail.zoho.com/zm/', '_blank', 'noopener'); });
 
+  /* ---------- Zoho Mail (browser sign-in, no secrets in the code) ---------- */
+  var ZOHO = { clientId: '1000.FHVX7RAR6HF6N4EJ7254PVS062XZHV', scope: 'ZohoMail.accounts.READ,ZohoMail.messages.CREATE', from: 'info@jsdreamworks.com', key: 'jsd-rs-zoho', dcKey: 'jsd-rs-zoho-dc' };
+  var redirectUri = location.origin + location.pathname;
+  function zohoGet() { try { var z = JSON.parse(localStorage.getItem(ZOHO.key) || 'null'); if (z && z.token && z.exp > Date.now() + 60000) return z; } catch (e) {} return null; }
+  function zohoSet(z) { if (z) localStorage.setItem(ZOHO.key, JSON.stringify(z)); else localStorage.removeItem(ZOHO.key); }
+  function mailApi(z) { return z.accounts.replace('://accounts.', '://mail.') + '/api'; }
+  function zohoUi() {
+    var z = zohoGet();
+    $('zohoOff').hidden = !!z; $('zohoOn').hidden = !z;
+    if (z) $('zohoWho').textContent = 'Connected' + (z.fromAddress ? ' as ' + z.fromAddress : '') + '. Sends to ' + ($('email').value.trim() || '(add the client\u2019s email first)') + ' with the PDF attached.';
+  }
+  $('zohoDc').value = localStorage.getItem(ZOHO.dcKey) || 'https://accounts.zohocloud.ca';
+  $('zohoDc').addEventListener('change', function () { localStorage.setItem(ZOHO.dcKey, $('zohoDc').value); });
+  $('zohoConnect').addEventListener('click', function () {
+    save();
+    var st = Math.random().toString(36).slice(2);
+    sessionStorage.setItem('jsd-rs-zoho-state', st);
+    sessionStorage.setItem('jsd-rs-reopen-mail', JSON.stringify({ subject: $('mailSubject').value, body: $('mailBody').value }));
+    location.href = $('zohoDc').value + '/oauth/v2/auth?response_type=token&client_id=' + encodeURIComponent(ZOHO.clientId) +
+      '&scope=' + encodeURIComponent(ZOHO.scope) + '&redirect_uri=' + encodeURIComponent(redirectUri) + '&state=' + st;
+  });
+  $('zohoOut').addEventListener('click', function () { zohoSet(null); zohoUi(); status('Zoho disconnected on this device.'); });
+
+  async function zfetch(z, path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ 'Authorization': 'Zoho-oauthtoken ' + z.token }, opts.headers || {});
+    var r = await fetch(mailApi(z) + path, { method: opts.method || 'GET', headers: headers, body: opts.body });
+    var data = null; try { data = await r.json(); } catch (e) {}
+    if (!r.ok || (data && data.status && data.status.code && data.status.code >= 400)) {
+      var msg = (data && data.data && (data.data.moreInfo || data.data.errorCode)) || (data && data.status && data.status.description) || ('HTTP ' + r.status);
+      var err = new Error(msg); err.status = r.status; throw err;
+    }
+    return data;
+  }
+  async function zohoAccount(z) {
+    if (z.accountId) return z;
+    var d = await zfetch(z, '/accounts');
+    var list = (d && d.data) || [];
+    var pick = null, from = null;
+    list.forEach(function (a) {
+      var addrs = [a.primaryEmailAddress, a.mailboxAddress].concat((a.sendMailDetails || []).map(function (m) { return m.fromAddress; })).concat((a.emailAddress || []).map(function (m) { return m.mailId; }));
+      if (!pick && addrs.some(function (x) { return String(x || '').toLowerCase() === ZOHO.from; })) { pick = a; from = ZOHO.from; }
+    });
+    if (!pick && list[0]) { pick = list[0]; from = pick.primaryEmailAddress || pick.mailboxAddress; }
+    if (!pick) throw new Error('No Zoho Mail account found for this sign-in.');
+    z.accountId = pick.accountId; z.fromAddress = from; z.me = pick.primaryEmailAddress || from; zohoSet(z);
+    return z;
+  }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  $('zohoSend').addEventListener('click', function () { run(async function () {
+    var z = zohoGet(); if (!z) { zohoUi(); throw new Error('Your Zoho sign-in expired. Click Connect Zoho Mail again.'); }
+    var to = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { status('Add the client\u2019s email address first.', true); $('mailDlg').hidden = true; $('email').focus(); return; }
+    var btn = $('zohoSend'); btn.disabled = true;
+    try {
+      z = await zohoAccount(z);
+      status('Making the PDF and uploading it to Zoho\u2026');
+      var blob = await pdfBlob(), name = fileName();
+      var up = await zfetch(z, '/accounts/' + z.accountId + '/messages/attachments?fileName=' + encodeURIComponent(name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+      var att = Array.isArray(up.data) ? up.data[0] : up.data;
+      status('Sending\u2026');
+      var html = esc($('mailBody').value).replace(/\n/g, '<br>');
+      var msg = { fromAddress: z.fromAddress, toAddress: to, subject: $('mailSubject').value, content: '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">' + html + '</div>', mailFormat: 'html', askReceipt: 'no',
+        attachments: [{ storeName: att.storeName, attachmentPath: att.attachmentPath, attachmentName: att.attachmentName || name }] };
+      if ($('zohoCc').checked && z.me && z.me.toLowerCase() !== to.toLowerCase()) msg.bccAddress = z.me;
+      await zfetch(z, '/accounts/' + z.accountId + '/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+      $('mailDlg').hidden = true;
+      status('Sent \u2713 Emailed ' + name + ' to ' + to + ' from ' + z.fromAddress + '.');
+    } catch (e) {
+      if (e.status === 401) { zohoSet(null); zohoUi(); throw new Error('Zoho asked to sign in again. Click Connect Zoho Mail, then Send.'); }
+      if (e instanceof TypeError) throw new Error('Zoho blocked the request from this page. Use \u201cDownload PDF and open email\u201d for now, and tell Claude.');
+      throw new Error('Zoho said: ' + e.message);
+    } finally { btn.disabled = false; }
+  }); });
+
+  // Back from Zoho sign-in: the token arrives in the address bar after #
+  (function () {
+    if (location.hash.indexOf('access_token=') < 0 && location.hash.indexOf('error=') < 0) return;
+    var h = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    var expected = sessionStorage.getItem('jsd-rs-zoho-state'); sessionStorage.removeItem('jsd-rs-zoho-state');
+    if (h.get('error')) { setTimeout(function () { status('Zoho sign-in didn\u2019t finish: ' + h.get('error'), true); }, 0); return; }
+    if (!expected || h.get('state') !== expected) { setTimeout(function () { status('Zoho sign-in was ignored because it didn\u2019t start here. Try Connect again.', true); }, 0); return; }
+    var acc = h.get('accounts-server') || $('zohoDc').value;
+    if (!/^https:\/\/accounts\.zoho(cloud)?\.[a-z.]+$/.test(acc)) acc = $('zohoDc').value;
+    zohoSet({ token: h.get('access_token'), exp: Date.now() + (parseInt(h.get('expires_in'), 10) || 3600) * 1000, accounts: acc });
+    window.__reopenMail = true;
+  })();
+
   load(); render();
+  if (window.__reopenMail) { var rm = null; try { rm = JSON.parse(sessionStorage.getItem('jsd-rs-reopen-mail') || 'null'); } catch (e) {} sessionStorage.removeItem('jsd-rs-reopen-mail'); openMail(); if (rm) { $('mailSubject').value = rm.subject; $('mailBody').value = rm.body; } status('Zoho connected. Press Send via Zoho.'); }
   if (!window.jspdf) status('The PDF tool didn\u2019t load. Refresh the page.', true);
 })();
 </script>
