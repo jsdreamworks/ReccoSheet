@@ -331,7 +331,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <p class="err" id="c_err" hidden>Add a name or business.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--copper btn--small" type="submit">Save contact</button><button class="btn btn--line btn--small" type="button" id="c_cancel">Cancel</button></div>
       </form>
-      <div class="saved-bar"><input type="search" id="c_q" placeholder="Search contacts" aria-label="Search contacts"><button class="btn btn--teal btn--small" type="button" id="c_new">+ New contact</button></div>
+      <div class="saved-bar"><input type="search" id="c_q" placeholder="Search contacts" aria-label="Search contacts"><button class="btn btn--teal btn--small" type="button" id="c_new">+ New contact</button><label class="btn btn--line btn--small" style="cursor:pointer">Import contacts (CSV)<input type="file" id="c_import" accept=".csv,text/csv" hidden></label></div>
       <div style="overflow-x:auto"><table class="saved"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody id="c_rows"></tbody></table></div>
       <p class="hint" id="c_empty" hidden>No contacts yet. Add one here, or save any document and its client is added for you.</p>
     </div>
@@ -1401,7 +1401,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     status('Made invoice ' + inv.no + ' from quote ' + q.no + '. Check it, then download or email it.');
   }
   $('s_backup').addEventListener('click', function () {
-    var data = JSON.stringify({ app: 'jsd-rs', version: 1, exported: new Date().toISOString(), docs: vault.docs || [], counters: vault.counters || {} }, null, 1);
+    var data = JSON.stringify({ app: 'jsd-rs', version: 1, exported: new Date().toISOString(), docs: vault.docs || [], counters: vault.counters || {}, contacts: vault.contacts || [] }, null, 1);
     var a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     a.href = url; a.download = 'jsd-documents-backup-' + todayISO() + '.json'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
@@ -1413,6 +1413,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       var o = JSON.parse(txt); if (!o || o.app !== 'jsd-rs' || !Array.isArray(o.docs)) throw new Error('bad');
       var added = 0;
       o.docs.forEach(function (d) { if (!d || !d.type || !d.number) return; var dup = (vault.docs || []).some(function (x) { return x.type === d.type && x.number === d.number; }); if (!dup) { vault.docs.push(d); added++; } });
+      (o.contacts || []).forEach(function (c) { if (c && c.id && !contacts().some(function (x) { return x.id === c.id; })) contacts().push(c); });
       Object.keys(o.counters || {}).forEach(function (k) { vault.counters[k] = Math.max(vault.counters[k] || 0, o.counters[k] || 0); });
       vaultSave(); renderSaved(); status('Restored ' + added + ' document' + (added === 1 ? '' : 's') + '. Ones you already had were skipped.');
     }).catch(function () { status('That file isn\u2019t a backup from this tool.', true); });
@@ -1443,7 +1444,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
   /* ---------- contacts ---------- */
   function contacts() { vault.contacts = vault.contacts || []; return vault.contacts; }
-  function cLabel(c) { return (c.business && c.name ? c.business + ' \u2013 ' + c.name : (c.business || c.name)) + (c.email ? ' (' + c.email + ')' : ''); }
+  function cLabel(c) { var n = c.business && c.name ? c.business + ' \u2013 ' + c.name : (c.business || c.name); return n ? n + (c.email ? ' (' + c.email + ')' : '') : (c.email || 'Unnamed'); }
   function sameContact(a, b) {
     if (a.email && b.email) return a.email.trim().toLowerCase() === b.email.trim().toLowerCase();
     return (a.name || '').trim().toLowerCase() === (b.name || '').trim().toLowerCase() && (a.business || '').trim().toLowerCase() === (b.business || '').trim().toLowerCase();
@@ -1504,6 +1505,55 @@ button, input, select, textarea { font: inherit; color: inherit; }
     vaultSave('Save contact ' + (c.business || c.name)); fillPickers(); renderSaved(); status('Saved ' + (c.business || c.name) + '.');
   });
   $('c_q').addEventListener('input', renderContacts);
+  function parseCsv(text) {
+    var rows = [], row = [], f = '', q = false;
+    text = text.replace(/^\ufeff/, '');
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(f); f = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += ch;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return c.trim(); }); });
+  }
+  function importContacts(text) {
+    var rows = parseCsv(text); if (rows.length < 2) throw new Error('empty');
+    var head = rows.shift().map(function (h) { return h.trim().toLowerCase(); });
+    function col() { for (var i = 0; i < arguments.length; i++) { var k = head.indexOf(arguments[i]); if (k >= 0) return k; } return -1; }
+    var C = { first: col('first name', 'given name'), last: col('last name', 'family name', 'surname'), name: col('name', 'full name', 'contact name'),
+      email: col('email 1', 'email', 'e-mail', 'email address', 'e-mail 1 - value'), email2: col('email 2'), phone: col('phone 1', 'phone', 'mobile', 'phone number', 'phone 1 - value'),
+      company: col('company', 'business', 'business name', 'organization', 'organization name'),
+      street: col('address 1 - street', 'street', 'address'), city: col('address 1 - city', 'city'), region: col('address 1 - state/region', 'province', 'state'), zip: col('address 1 - zip', 'postal code', 'zip'), country: col('address 1 - country', 'country') };
+    if (C.email < 0 && C.first < 0 && C.name < 0 && C.company < 0) throw new Error('cols');
+    function g(r, k) { return k >= 0 && r[k] != null ? String(r[k]).trim() : ''; }
+    var added = 0, skipped = 0;
+    rows.forEach(function (r) {
+      var name = g(r, C.name) || [g(r, C.first), g(r, C.last)].filter(Boolean).join(' ');
+      var business = g(r, C.company);
+      if (!business && name && /\b(roofing|homes|inc|ltd|corp|llc|co\.?|studio|salon|services|construction)\b/i.test(name) && !g(r, C.last)) { business = name; name = ''; }
+      var email = g(r, C.email).toLowerCase(), phone = g(r, C.phone).replace(/^'+/, '');
+      var line2 = [g(r, C.city), [g(r, C.region), g(r, C.zip)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      var address = [g(r, C.street), line2, g(r, C.country)].filter(Boolean).join('\n');
+      if (!name && !business && !email) { skipped++; return; }
+      var c = { name: name, business: business, email: email, phone: phone, address: address, note: g(r, C.email2) ? 'Also: ' + g(r, C.email2).toLowerCase() : '' };
+      var dup = contacts().some(function (x) { return (x.email || '').toLowerCase() === email && (x.name || '').toLowerCase() === name.toLowerCase() && (x.business || '').toLowerCase() === business.toLowerCase(); });
+      if (dup) { skipped++; return; }
+      c.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); c.updated = Date.now();
+      contacts().push(c); added++;
+    });
+    return { added: added, skipped: skipped };
+  }
+  $('c_import').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    f.text().then(function (t) {
+      var r = importContacts(t);
+      vaultSave('Import ' + r.added + ' contacts'); fillPickers(); renderSaved();
+      status('Imported ' + r.added + ' contact' + (r.added === 1 ? '' : 's') + (r.skipped ? '. Skipped ' + r.skipped + ' (duplicates or empty rows).' : '.') + ' Check them over and tidy any names.');
+    }).catch(function () { status('Couldn\u2019t read that file. Export your contacts as CSV and try again.', true); });
+  });
   function startFor(c, type) {
     if (MODE === 'quote' || MODE === 'invoice') docCollect();
     var nd = blankDoc(type); nd.client = c.name || ''; nd.business = c.business || ''; nd.email = c.email || ''; nd.phone = c.phone || ''; nd.address = c.address || '';
@@ -1521,7 +1571,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         vault.contacts = contacts().filter(function (x) { return x !== c; }); vaultSave('Delete contact'); fillPickers(); renderSaved(); status('Deleted ' + (c.business || c.name) + '.');
       });
       rows.appendChild(el('tr', {}, [
-        el('td', {}, [el('strong', { text: c.business || c.name }), c.business && c.name ? el('div', { class: 'hint', text: c.name }) : null, c.note ? el('div', { class: 'hint', text: c.note }) : null]),
+        el('td', {}, [el('strong', { text: c.business || c.name || c.email || 'Unnamed' }), c.business && c.name ? el('div', { class: 'hint', text: c.name }) : null, c.note ? el('div', { class: 'hint', text: c.note }) : null]),
         el('td', { text: c.email || '\u2014' }),
         el('td', { text: c.phone || '\u2014' }),
         el('td', { class: 'acts-cell' }, [el('div', { class: 'acts' }, [btn('New quote', function () { startFor(c, 'quote'); }, 'btn--teal'), btn('New invoice', function () { startFor(c, 'invoice'); }), btn('Edit', function () { openContactForm(c); }), del])])
