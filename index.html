@@ -1260,12 +1260,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
     y += 4;
     // totals
     var rows = [['Subtotal', money(t.one)]];
-    if (t.disc) rows.push(['Discount', '\u2212' + money(t.disc)]);
+    if (t.disc) rows.push(['Discount', '-' + money(t.disc)]);
     if (d.hst) rows.push(['HST 13%', money(t.tax)]);
     rows.push([isQ ? 'One-time total' : 'Total', money(t.total), 1]);
     if (isQ && t.mo) rows.push(['Monthly' + (d.hst ? ' incl. HST' : ''), money(t.moTotal) + ' / month', 1]);
     if (t.dep) rows.push(['Deposit to start (' + d.deposit + '%)', money(t.dep)]);
-    if (!isQ) { if (t.paid) rows.push(['Paid', '\u2212' + money(t.paid)]); rows.push(['Balance due', money(t.balance), 2]); }
+    if (!isQ) { if (t.paid) rows.push(['Paid', '-' + money(t.paid)]); rows.push(['Balance due', money(t.balance), 2]); }
     need(rows.length * 7 + 6);
     var tx = M + CW - 85;
     rows.forEach(function (r) {
