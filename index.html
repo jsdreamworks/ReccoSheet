@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JS Digital Studio — Recommendation Generator</title>
 <style>
-:root{--navy:#0b2d52;--gold:#c8a55a;--ink:#1d2430;--muted:#6d7785;--line:#dfe4ea;--bg:#f4f6f9;--white:#fff}
+:root{--navy:#1E2328;--gold:#C27C45;--ink:#1E2328;--muted:#555C64;--line:#E3DACB;--bg:#F7F3EC;--white:#fff}
 *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 button,input,textarea,select{font:inherit}.app{max-width:1480px;margin:auto;padding:24px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 20px;position:sticky;top:12px;z-index:20;box-shadow:0 8px 26px #0f233c0f}.brand{display:flex;align-items:center;gap:13px}.brand img{width:54px;height:54px;object-fit:contain}.brand h1{margin:0;color:var(--navy);font-size:21px}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}.btn.primary{background:var(--navy);color:#fff}.btn.gold{background:var(--gold);color:#111}.btn.light{background:#edf1f5;color:var(--navy)}
 .grid{display:grid;grid-template-columns:390px 1fr;gap:22px;margin-top:22px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 26px #0f233c0d}.panel h2{margin:0 0 15px;color:var(--navy);font-size:18px}.field{margin-bottom:14px}.field label{display:block;font-weight:750;font-size:13px;margin-bottom:6px}.field input,.field textarea,.field select,.search-row input,.search-row select{width:100%;border:1px solid #ccd4de;border-radius:10px;padding:10px 12px;background:#fff;outline:none}.field textarea{min-height:88px;resize:vertical}.small-note{font-size:12px;color:var(--muted);line-height:1.5}.policy-note{background:#f7f3e9;border-left:3px solid var(--gold);padding:10px 12px;border-radius:7px;margin:0 0 14px;font-size:12px;line-height:1.5}
-.search-row{display:grid;grid-template-columns:1fr 210px;gap:10px;margin-bottom:15px}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-height:calc(100vh - 220px);overflow:auto;padding-right:4px}.card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.card.selected{border-color:var(--gold);box-shadow:0 0 0 2px #c8a55a28}.badge{display:inline-block;padding:3px 7px;background:#eef2f6;border-radius:999px;font-size:10px;color:#526171;margin-bottom:7px}.card-head{display:flex;justify-content:space-between;gap:10px}.card h3{margin:0;color:var(--navy);font-size:15px}.price{font-weight:850;white-space:nowrap}.desc{font-size:12px;color:var(--muted);line-height:1.48;margin:7px 0 9px}.card ul{font-size:12px;line-height:1.5;margin:6px 0;padding-left:18px}.package-box{margin-top:8px;padding:9px 10px;background:#f7f9fb;border:1px solid #e3e8ee;border-radius:9px}.package-box strong{font-size:12px;color:var(--navy)}.package-box ul{margin-bottom:0}.checkline{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750;margin-top:10px}.checkline input{width:17px;height:17px;accent-color:var(--navy)}.price-edit{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.price-edit label{font-size:11px;color:var(--muted)}.price-edit input{width:100%;border:1px solid #ccd4de;border-radius:8px;padding:7px 9px;text-align:right}.selected-summary{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}.selected-summary .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12px}.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7a8592;font-weight:800;margin:10px 0 4px}
-.modal{position:fixed;inset:0;background:#081423a8;display:none;align-items:flex-start;justify-content:center;padding:28px;overflow:auto;z-index:100}.modal.open{display:flex}.modal-shell{width:min(980px,100%);background:#e9edf2;border-radius:16px;padding:16px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;background:#e9edf2;padding:0 0 10px;z-index:2}.sheet{width:210mm;min-height:297mm;background:#fff;margin:0 auto;padding:13mm 14mm 15mm;color:#111;font-family:Georgia,"Times New Roman",serif;box-shadow:0 5px 25px #0003}.sheet-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #d9dee5;padding-bottom:8mm;margin-bottom:7mm}.sheet-logo{width:27mm;height:27mm;object-fit:contain}.sheet-brand{text-align:right}.sheet-brand h1{font-weight:500;font-size:22px;margin:0}.sheet-brand div{font-size:10pt;line-height:1.45}.sheet-title{text-align:center;font-size:23pt;margin:0 0 7mm}.client-box{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 10mm;border:1px solid #d7dce3;padding:4.5mm 5.5mm;margin-bottom:6mm;font-size:10pt}.client-box strong{display:block;font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#555;margin-bottom:1mm}.recommendation-note{border-left:3px solid var(--gold);padding:3mm 4mm;background:#faf8f3;margin:5mm 0 6mm;font-size:10pt;line-height:1.45}.pdf-section-title{font-size:15pt;color:var(--navy);border-bottom:1px solid #dfe4ea;padding-bottom:2mm;margin:7mm 0 4mm}.bundle-note{font-size:8.5pt;color:#555;margin:-1mm 0 4mm}.bundle-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm;align-items:start}.bundle-compare.one{grid-template-columns:1fr}.bundle-option{border:1px solid #cfd6df;border-radius:3mm;padding:4mm;break-inside:avoid}.option-tag{font:700 8pt Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#846923;margin-bottom:1.5mm}.bundle-option h3{font-size:14pt;margin:0;color:#111}.bundle-price{font-weight:bold;font-size:11pt;margin:1mm 0 2mm;color:var(--navy)}.bundle-desc{font-size:9pt;line-height:1.4;color:#444;margin-bottom:3mm}.pdf-package{background:#f7f8fa;border-left:2px solid var(--gold);padding:2.5mm 3mm;margin:2.5mm 0;break-inside:avoid}.pdf-package strong{display:block;font-size:9.5pt;color:var(--navy);margin-bottom:1mm}.pdf-package ul,.pdf-item ul{font-size:8.8pt;line-height:1.35;margin:0;padding-left:4.5mm}.general-includes{font-size:8.8pt;line-height:1.4;margin-top:2.5mm}.general-includes strong{color:var(--navy)}.general-includes ul{margin:1mm 0 0;padding-left:4.5mm}.pdf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm}.pdf-item{border:1px solid #dfe4ea;border-radius:2.5mm;padding:3.5mm;break-inside:avoid}.pdf-item h3{font-size:11.5pt;margin:0}.pdf-item .item-price{font-size:9.5pt;font-weight:bold;color:var(--navy);margin:1mm 0}.pdf-item p{font-size:8.8pt;line-height:1.4;margin:1.5mm 0 2mm;color:#444}.sheet-footer{margin-top:10mm;text-align:center;font-size:7.3pt;line-height:1.35;color:#333;border-top:1px solid #d9dee5;padding-top:4mm}.tagline{font-size:10.5pt;color:var(--navy);margin-bottom:2mm}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.search-row{display:grid;grid-template-columns:1fr 210px;gap:10px;margin-bottom:15px}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-height:calc(100vh - 220px);overflow:auto;padding-right:4px}.card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.card.selected{border-color:var(--gold);box-shadow:0 0 0 2px #C27C4530}.badge{display:inline-block;padding:3px 7px;background:#eef2f6;border-radius:999px;font-size:10px;color:#526171;margin-bottom:7px}.card-head{display:flex;justify-content:space-between;gap:10px}.card h3{margin:0;color:var(--navy);font-size:15px}.price{font-weight:850;white-space:nowrap}.desc{font-size:12px;color:var(--muted);line-height:1.48;margin:7px 0 9px}.card ul{font-size:12px;line-height:1.5;margin:6px 0;padding-left:18px}.package-box{margin-top:8px;padding:9px 10px;background:#f7f9fb;border:1px solid #e3e8ee;border-radius:9px}.package-box strong{font-size:12px;color:var(--navy)}.package-box ul{margin-bottom:0}.checkline{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750;margin-top:10px}.checkline input{width:17px;height:17px;accent-color:var(--navy)}.price-edit{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.price-edit label{font-size:11px;color:var(--muted)}.price-edit input{width:100%;border:1px solid #ccd4de;border-radius:8px;padding:7px 9px;text-align:right}.selected-summary{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}.selected-summary .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12px}.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7a8592;font-weight:800;margin:10px 0 4px}
+.modal{position:fixed;inset:0;background:#081423a8;display:none;align-items:flex-start;justify-content:center;padding:28px;overflow:auto;z-index:100}.modal.open{display:flex}.modal-shell{width:min(980px,100%);background:#e9edf2;border-radius:16px;padding:16px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;background:#e9edf2;padding:0 0 10px;z-index:2}.sheet{width:210mm;min-height:297mm;background:#fff;margin:0 auto;padding:13mm 14mm 15mm;color:#111;font-family:Georgia,"Times New Roman",serif;box-shadow:0 5px 25px #0003}.sheet-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #d9dee5;padding-bottom:8mm;margin-bottom:7mm}.sheet-logo{width:27mm;height:27mm;object-fit:contain}.sheet-brand{text-align:right}.sheet-brand h1{font-weight:500;font-size:22px;margin:0}.sheet-brand div{font-size:10pt;line-height:1.45}.sheet-title{text-align:center;font-size:23pt;margin:0 0 7mm}.client-box{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 10mm;border:1px solid #d7dce3;padding:4.5mm 5.5mm;margin-bottom:6mm;font-size:10pt}.client-box strong{display:block;font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#555;margin-bottom:1mm}.recommendation-note{border-left:3px solid var(--gold);padding:3mm 4mm;background:#faf8f3;margin:5mm 0 6mm;font-size:10pt;line-height:1.45}.pdf-section-title{font-size:15pt;color:var(--navy);border-bottom:1px solid #dfe4ea;padding-bottom:2mm;margin:7mm 0 4mm}.bundle-note{font-size:8.5pt;color:#555;margin:-1mm 0 4mm}.bundle-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm;align-items:start}.bundle-compare.one{grid-template-columns:1fr}.bundle-option{border:1px solid #cfd6df;border-radius:3mm;padding:4mm;break-inside:avoid}.option-tag{font:700 8pt Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8C4F24;margin-bottom:1.5mm}.bundle-option h3{font-size:14pt;margin:0;color:#111}.bundle-price{font-weight:bold;font-size:11pt;margin:1mm 0 2mm;color:var(--navy)}.bundle-desc{font-size:9pt;line-height:1.4;color:#444;margin-bottom:3mm}.pdf-package{background:#f7f8fa;border-left:2px solid var(--gold);padding:2.5mm 3mm;margin:2.5mm 0;break-inside:avoid}.pdf-package strong{display:block;font-size:9.5pt;color:var(--navy);margin-bottom:1mm}.pdf-package ul,.pdf-item ul{font-size:8.8pt;line-height:1.35;margin:0;padding-left:4.5mm}.general-includes{font-size:8.8pt;line-height:1.4;margin-top:2.5mm}.general-includes strong{color:var(--navy)}.general-includes ul{margin:1mm 0 0;padding-left:4.5mm}.pdf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm}.pdf-item{border:1px solid #dfe4ea;border-radius:2.5mm;padding:3.5mm;break-inside:avoid}.pdf-item h3{font-size:11.5pt;margin:0}.pdf-item .item-price{font-size:9.5pt;font-weight:bold;color:var(--navy);margin:1mm 0}.pdf-item p{font-size:8.8pt;line-height:1.4;margin:1.5mm 0 2mm;color:#444}.sheet-footer{margin-top:10mm;text-align:center;font-size:7.3pt;line-height:1.35;color:#333;border-top:1px solid #d9dee5;padding-top:4mm}.tagline{font-size:10.5pt;color:var(--navy);margin-bottom:2mm}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .pdf-render-host{position:fixed;left:-10000px;top:0;width:210mm;background:white;z-index:-1}
 @media(max-width:980px){.grid{grid-template-columns:1fr}.catalog{max-height:none}}@media(max-width:650px){.app{padding:10px}.catalog{grid-template-columns:1fr}.search-row{grid-template-columns:1fr}.topbar{position:static;align-items:flex-start;flex-direction:column}.modal{padding:6px}.modal-shell{padding:6px;overflow:auto}}
 @media print{body{background:#fff!important}.app,.modal-actions{display:none!important}.modal{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.modal-shell{width:auto!important;background:#fff!important;padding:0!important;border-radius:0!important}.sheet{box-shadow:none!important;margin:0!important;width:215.9mm!important;min-height:279.4mm!important}.pdf-render-host{display:none!important}}
@@ -163,7 +163,7 @@ button,input,textarea,select{font:inherit}.app{max-width:1480px;margin:auto;padd
   display:inline-flex;align-items:center;gap:6px;
   font-size:11px;color:#6d7785;margin-right:auto
 }
-.pdf-font-indicator strong{color:#0b2d52}
+.pdf-font-indicator strong{color:#1E2328}
 @media print{.pdf-font-indicator{display:none!important}}
 </style>
 
@@ -214,9 +214,9 @@ button,input,textarea,select{font:inherit}.app{max-width:1480px;margin:auto;padd
 <div class="app">
   <div class="topbar">
     <div class="brand">
-      <a href="https://www.jsdreamworks.com/"><img src="https://static.wixstatic.com/shapes/eec9dc_8ad207698d554788b89bd4e1a421681a.svg" crossorigin="anonymous" alt="JS DreamWorks logo"></a>
+      <a href="https://www.jsdreamworks.com/"><img src="data:image/svg+xml;base64,PHN2ZyBpZD0iRGFya19CYWNrIiBkYXRhLW5hbWU9IkRhcmsgQmFjayIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgdmlld0JveD0iMCAwIDEwMDAgMTAwMCI+PGRlZnM+PHN0eWxlPi5jbHMtMXtmaWxsOiNmM2VlZTY7fS5jbHMtMntmaWxsOnVybCgjbGluZWFyLWdyYWRpZW50KTt9PC9zdHlsZT48bGluZWFyR3JhZGllbnQgaWQ9ImxpbmVhci1ncmFkaWVudCIgeDE9IjE5OC43NCIgeTE9IjgzNy43NyIgeDI9IjYyMi42NCIgeTI9IjQxMy44OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhjNGYyNCIvPjxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI2MyN2M0NSIvPjxzdG9wIG9mZnNldD0iMC43OCIgc3RvcC1jb2xvcj0iI2UzYTg3MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M5OGE1MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTIwLjc3LDc1My42NGExMzUuMzMsMTM1LjMzLDAsMCwwLDQzLjA3LDcuMjVxMjEuMzMsMCw0NC42Ny04Ljg1YTEyMy40NiwxMjMuNDYsMCwwLDAsNDIuNjYtMjcuNzdxMTkuMzItMTguOTEsMzEuNzktNTYuNzV0MTIuNDgtODkuMzRWMTQwLjNhNTEuODgsNTEuODgsMCwwLDAtMTUuNjktMzUuODIsNDguOSw0OC45LDAsMCwwLTM1LjgyLTE0Ljg5SDEzMy40NlY4MS41M0gzMDkuNzR2OC4wNkgyOTkuMjhhNDkuNDgsNDkuNDgsMCwwLDAtMzUuODIsMTQuNDlxLTE0LjkxLDE0LjQ5LTE1LjcsMzYuMjJWNTgwLjU5cTAsNTQuNzUtMTYuOSw5NS43OHQtNDIuNjYsNjJxLTQ4LjMsMzcuODMtMTA3LjA2LDM3Ljg0LTM0LjU5LDAtNjMuNTktMTMuNjlaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMzc1LjU4LDIwMS40N3EyMC02OC40LDY3LTk0LjE3VDYwOC45NCw4MS41M3EyNC44NSwwLDEyNS42NiwyLjQyLDczLjE1LDIuNDIsMTI5LjEsMzdUOTUxLDIxOC43OHEzMS40LDYzLjIsMzEuNDEsMTQ2Ljg5LDAsMTI2LjM4LTY4LjcsMjA0LjA1VDczNC42LDY0Ny40SDU1My43MVYxMDguMDlxLTg2LjMxLDIuNDMtMTIyLjIxLDMxLjQtMTguNjMsMTUuMy0yOC4zLDI5LjM4dC0yMCwzNS44MlptMjIzLTkzLjM4VjYyMy4yNWgxMzZxODcuNjYsMCwxNDEuODctNzAuODR0NTQuMi0xODYuNzRxMC03Ni40Ni0yNC41MS0xMzQuODJ0LTY5LTkwLjU2cS00NC41NC0zMi4xNy0xMDIuNTItMzIuMloiLz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0yNzAuNzEsNjU2cS00MS44NSw1NC43NC00MS44NSwxMTguMzIsMCw3NS42OCw2My41OSwxMTcuNTMsMzcsMjQuOTUsODQuMTEsMjQuOTR0ODEuNy0xOC41MXE2NS4xOS0zMy44MSw3My4yNS0xMTMuNDlhODAuMzcsODAuMzcsMCwwLDAsLjgtMTEuMjdxMC0yOS43Ni0xNi41LTY0LjR0LTUzLjUzLTYzLjU4TDMxNy40LDUzMS4yM3EtNDcuNS0zNy00Ny40OS05NS43OVQzMDcuNzQsMzM2UTM0NS41NywyOTUuNCw0MTAsMjk1LjM4cTMyLjE5LDAsNzAsOC4wNWgzMi4ybDEuNjEsOTloLThxLS44MS0zOC42Mi0yNy43Ny02MC43N3QtNjcuNjEtMjIuMTRxLTQwLjY3LDAtNjgsMjdUMzE1LDQxNS43M3EwLDQyLjI0LDM1LjQyLDcwLjQzTDQ5OS4zMSw2MDMuNjdxODguNTMsNzAsODguNTQsMTY5LDAsNzQuMDctNTguNzYsMTI3LjE3LTUwLjcyLDQ1Ljg5LTEzNS4yMyw0NS44OC01MS41MSwwLTkxLjc2LTE5LjMxLTc1LjY2LTM1LjQzLTkxLTEyMC43NC0yLjQyLTEyLjg3LTIuNDItMzIuNlQyMjAsNzE5LjE4cTExLjI2LTM0LjIxLDQzLjQ3LTY4LjgzWiIvPjwvc3ZnPg==" alt="JS DreamWorks logo"></a>
       <div>
-      <h1>Recommendation Sheet Generator</h1><p>JS Digital Studio • compare bundles, add services, export a client-ready PDF<br><a href="https://www.jsdreamworks.com/digital-studio/packages">Find My Perfect Package</a></p></div></div>
+      <h1>Recommendation Sheet Generator</h1><p>JS Digital Studio • compare bundles, add services, export a client-ready PDF<br><a href="https://jsdreamworks.com/packages/">Find My Perfect Package</a></p></div></div>
     <div class="actions"><button class="btn light" id="clearBtn">Clear</button><button class="btn gold" id="previewBtn">Preview</button><button class="btn primary" id="pdfBtn">Save / Print PDF</button></div>
   </div>
   <div class="grid">
@@ -249,7 +249,7 @@ button,input,textarea,select{font:inherit}.app{max-width:1480px;margin:auto;padd
 </div>
 <div class="modal" id="modal"><div class="modal-shell"><div class="modal-actions"><div class="pdf-font-indicator">PDF font: <strong id="pdfFontIndicator">Auto</strong></div><button class="btn light" id="closeModal">Close</button><button class="btn primary" id="modalPdf">Save / Print PDF</button></div><div id="sheet" class="sheet"></div></div></div>
 <script>
-const LOGO='https://static.wixstatic.com/shapes/eec9dc_8ad207698d554788b89bd4e1a421681a.svg';
+const LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzFlMjMyODt9LmNscy0ye2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB4MT0iMTk4Ljc0IiB5MT0iODM3Ljc3IiB4Mj0iNjIyLjY0IiB5Mj0iNDEzLjg4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGM0ZjI0Ii8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjYzI3YzQ1Ii8+PHN0b3Agb2Zmc2V0PSIwLjc4IiBzdG9wLWNvbG9yPSIjZTNhODcyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzk4YTUwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgaWQ9IkxpZ2h0X0JhY2siIGRhdGEtbmFtZT0iTGlnaHQgQmFjayI+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjAuNzcsNzUzLjY0YTEzNS4zMywxMzUuMzMsMCwwLDAsNDMuMDcsNy4yNXEyMS4zMywwLDQ0LjY3LTguODVhMTIzLjQ2LDEyMy40NiwwLDAsMCw0Mi42Ni0yNy43N3ExOS4zMi0xOC45MSwzMS43OS01Ni43NXQxMi40OC04OS4zNFYxNDAuM2E1MS44OCw1MS44OCwwLDAsMC0xNS42OS0zNS44Miw0OC45LDQ4LjksMCwwLDAtMzUuODItMTQuODlIMTMzLjQ2VjgxLjUzSDMwOS43NHY4LjA2SDI5OS4yOGE0OS40OCw0OS40OCwwLDAsMC0zNS44MiwxNC40OXEtMTQuOTEsMTQuNDktMTUuNywzNi4yMlY1ODAuNTlxMCw1NC43NS0xNi45LDk1Ljc4dC00Mi42Niw2MnEtNDguMywzNy44My0xMDcuMDYsMzcuODQtMzQuNTksMC02My41OS0xMy42OVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zNzUuNTgsMjAxLjQ3cTIwLTY4LjQsNjctOTQuMTdUNjA4Ljk0LDgxLjUzcTI0Ljg1LDAsMTI1LjY2LDIuNDIsNzMuMTUsMi40MiwxMjkuMSwzN1Q5NTEsMjE4Ljc4cTMxLjQsNjMuMiwzMS40MSwxNDYuODksMCwxMjYuMzgtNjguNywyMDQuMDVUNzM0LjYsNjQ3LjRINTUzLjcxVjEwOC4wOXEtODYuMzEsMi40My0xMjIuMjEsMzEuNC0xOC42MywxNS4zLTI4LjMsMjkuMzh0LTIwLDM1LjgyWm0yMjMtOTMuMzhWNjIzLjI1aDEzNnE4Ny42NiwwLDE0MS44Ny03MC44NHQ1NC4yLTE4Ni43NHEwLTc2LjQ2LTI0LjUxLTEzNC44MnQtNjktOTAuNTZxLTQ0LjU0LTMyLjE3LTEwMi41Mi0zMi4yWiIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTI3MC43MSw2NTZxLTQxLjg1LDU0Ljc0LTQxLjg1LDExOC4zMiwwLDc1LjY4LDYzLjU5LDExNy41MywzNywyNC45NSw4NC4xMSwyNC45NHQ4MS43LTE4LjUxcTY1LjE5LTMzLjgxLDczLjI1LTExMy40OWE4MC4zNyw4MC4zNywwLDAsMCwuOC0xMS4yN3EwLTI5Ljc2LTE2LjUtNjQuNHQtNTMuNTMtNjMuNThMMzE3LjQsNTMxLjIzcS00Ny41LTM3LTQ3LjQ5LTk1Ljc5VDMwNy43NCwzMzZRMzQ1LjU3LDI5NS40LDQxMCwyOTUuMzhxMzIuMTksMCw3MCw4LjA1aDMyLjJsMS42MSw5OWgtOHEtLjgxLTM4LjYyLTI3Ljc3LTYwLjc3dC02Ny42MS0yMi4xNHEtNDAuNjcsMC02OCwyN1QzMTUsNDE1LjczcTAsNDIuMjQsMzUuNDIsNzAuNDNMNDk5LjMxLDYwMy42N3E4OC41Myw3MCw4OC41NCwxNjksMCw3NC4wNy01OC43NiwxMjcuMTctNTAuNzIsNDUuODktMTM1LjIzLDQ1Ljg4LTUxLjUxLDAtOTEuNzYtMTkuMzEtNzUuNjYtMzUuNDMtOTEtMTIwLjc0LTIuNDItMTIuODctMi40Mi0zMi42VDIyMCw3MTkuMThxMTEuMjYtMzQuMjEsNDMuNDctNjguODNaIi8+PC9nPjwvc3ZnPg==';
 const catalogData = [
  {id:'bundle-startup',category:'Business Bundles',name:'Startup Bundle',price:2099,priceLabel:'$2,099.00',billing:'one-time',description:'Perfect for new businesses launching their first professional online presence. Includes a custom website, essential branding, and everything needed to establish a strong foundation.',packageGroups:[{name:'Launch Website Package',features:['Custom Website','Up to 5 Core Website Pages','Mobile-Friendly Responsive Design','Basic SEO Setup','Contact Forms','Domain & DNS Connection','SSL / Security Setup','Google Maps & Social Link Integration']},{name:'Brand Essentials Package',features:['Professional Logo Design','Brand Style Guide','Business Card Design','Letterhead Design','Email Signature Design','Core Brand Colors & Typography']}],generalFeatures:['30 Days of Support','Basic Website Training / Handover','Launch & Functionality Check','Minor Post-Launch Fixes']},
  {id:'bundle-business',category:'Business Bundles',name:'Business Bundle',price:3999,priceLabel:'$3,999.00',billing:'one-time',description:'Designed for growing businesses that need a stronger brand identity and a feature-rich website to attract, engage, and convert more customers.',packageGroups:[{name:'Growth Website Package',features:['Up to 10 Website Pages','Blog or CMS Integration','Booking or Inquiry System','Advanced Contact & Lead Forms','On-Page SEO Foundation','Local SEO Foundation','Website Speed Optimization','Google Business Profile Integration','Analytics & Search Console Setup']},{name:'Professional Brand Package',features:['Complete Brand Identity','Professional Logo System','Brand Style Guide','Business Card & Letterhead','Email Signature','Social Media Templates','Branded Digital Assets']}],generalFeatures:['60 Days of Support','Website Training / Handover','Performance & Mobile Review','Post-Launch Content Adjustments','Priority Technical Support During Launch']},
@@ -463,14 +463,14 @@ function letterheadPage(){
   page.innerHTML=`<div class="letterhead-header">
       <img class="letterhead-logo" src="${LOGO}" crossorigin="anonymous" alt="JS DreamWorks logo">
       <div class="letterhead-brand">
-        <h1 style="font-family:'Cinzel Decorative', Georgia, serif">JS Digital Studio</h1>
+        <h1 style="font-family:'Cormorant Garamond', Georgia, serif">JS Digital Studio</h1>
         <div>✉ Email: digitalstudio@jsdreamworks.com</div>
         <div>🌐 Website: www.jsdreamworks.com/digital-studio</div>
       </div>
     </div>
     <div class="letterhead-body"></div>
     <div class="letterhead-footer">
-      <div class="tagline" style="font-family:'Cinzel Decorative', Georgia, serif">◆ JS DreamWorks – Where Ideas Become Reality ◆</div>
+      <div class="tagline" style="font-family:'Cormorant Garamond', Georgia, serif">◆ JS DreamWorks – Where Ideas Become Reality ◆</div>
       <div class="terms">◆ Terms &amp; Conditions Apply – Services are subject to the contract terms available online. Visit our website for more information. ◆</div>
       <div class="conf">📜 Confidentiality Notice: This document contains proprietary and confidential information intended solely for the recipient.<br>Any unauthorized sharing or reproduction is strictly prohibited.</div>
     </div>`;
@@ -870,8 +870,32 @@ function downloadPDF(){
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing-recommendation'));
 $('search').addEventListener('input',renderCatalog);$('categoryFilter').addEventListener('change',renderCatalog);$('previewBtn').addEventListener('click',openPreview);$('pdfBtn').addEventListener('click',downloadPDF);$('modalPdf').addEventListener('click',downloadPDF);$('closeModal').addEventListener('click',closePreview);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closePreview()});$('clearBtn').addEventListener('click',()=>{if(!confirm('Clear client details and selected recommendations?'))return;selected.clear();priceOverrides.clear();['clientName','businessName','clientEmail','clientPhone','notes'].forEach(id=>$(id).value='');$('phoneCountry').value='1';updatePhoneFormatting();$('recDate').value=todayISO();$('docNumber').value=newDocNumber();renderCatalog();renderSummary()});init();
 </script>
+<style id="jsd-theme-2026">
+/* JS DreamWorks 2026 theme: charcoal, polished copper, deep teal, ivory */
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(62,124,128,.28),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(194,124,69,.18),transparent 60%),#15181C!important;color:#1E2328;font-family:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif!important;min-height:100vh}
+.topbar{background:rgba(30,35,40,.92)!important;border:1px solid rgba(194,124,69,.3)!important;color:#F3EEE6;backdrop-filter:blur(10px);box-shadow:0 20px 50px -30px #000!important}
+.brand h1{color:#F3EEE6!important;font-family:'Cormorant Garamond',Georgia,serif!important;font-size:26px!important;font-weight:600!important}
+.brand p{color:#ABB1B8!important}.brand p a{color:#E3A872!important}
+.panel{background:#F7F3EC!important;border:1px solid #E3DACB!important;box-shadow:0 30px 60px -40px #000!important}
+.panel h2{font-family:'Cormorant Garamond',Georgia,serif!important;font-size:24px!important;font-weight:600!important;color:#1E2328!important}
+.btn{border-radius:999px!important;transition:transform .2s,box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(120deg,#E3A872 0%,#C27C45 45%,#8C4F24 100%)!important;color:#15181C!important;box-shadow:0 12px 26px -14px rgba(194,124,69,.9)}
+.btn.gold{background:#3E7C80!important;color:#F3EEE6!important}
+.btn.light{background:transparent!important;color:#F3EEE6!important;border:1px solid rgba(243,238,230,.3)!important}
+.modal-actions .btn.light{color:#1E2328!important;border-color:#C9BFAE!important}
+.field input:focus,.field textarea:focus,.field select:focus,.search-row input:focus,.search-row select:focus{border-color:#C27C45!important;box-shadow:0 0 0 3px rgba(194,124,69,.2)}
+.card{background:#fff!important;border-color:#E3DACB!important;transition:border-color .2s,box-shadow .2s}
+.card.selected{border-color:#C27C45!important;box-shadow:0 0 0 2px rgba(194,124,69,.25)!important}
+.card h3{color:#1E2328!important}.badge{background:rgba(62,124,128,.12)!important;color:#2F6265!important}
+.checkline input{accent-color:#C27C45!important}
+.policy-note{background:#FFF8EF!important;border-left-color:#C27C45!important}
+.package-box{background:#FBF8F3!important;border-color:#EEE7DC!important}
+.modal{background:rgba(15,18,21,.82)!important}.modal-shell{background:#EEE7DC!important}
+:focus-visible{outline:3px solid #3E7C80;outline-offset:2px}
+</style>
 </body></html><style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, .pdf-page * {
   font-family: 'Space Grotesk', Arial, sans-serif !important;
 }
@@ -882,7 +906,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
 
 .letterhead-brand h1,
 .letterhead-footer .tagline {
-  font-family: 'Cinzel Decorative', Georgia, serif !important;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
 }
 .letterhead-brand h1 {
   font-weight: 400 !important;
@@ -1049,7 +1073,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
 }
 .bundle-price{
   font-size:10.5pt !important;
-  color:#0b2d52 !important;
+  color:#1E2328 !important;
 }
 
 /* Option descriptions deliberately one full point larger than included
@@ -1066,12 +1090,12 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
   background:transparent !important;
   padding:1.8mm 2mm !important;
   margin:1.7mm 0 !important;
-  border-left:2px solid #a48846 !important;
+  border-left:2px solid #C27C45 !important;
 }
 .pdf-package strong{
   font-size:9.4pt !important;
   line-height:1.25 !important;
-  color:#0b2d52 !important;
+  color:#1E2328 !important;
   margin-bottom:.9mm !important;
 }
 .pdf-package ul,
@@ -1100,7 +1124,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
 }
 .general-includes strong{
   font-size:9.4pt !important;
-  color:#0b2d52 !important;
+  color:#1E2328 !important;
 }
 .general-includes ul{
   margin:.8mm 0 0 !important;
@@ -1119,7 +1143,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
 }
 .pdf-item .item-price{
   font-size:9.7pt !important;
-  color:#0b2d52 !important;
+  color:#1E2328 !important;
 }
 .pdf-item p{
   font-size:9.3pt !important;
@@ -1271,7 +1295,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
 }
 .comparison-detail .pdf-package{
   background:#fff !important;
-  border-left:2px solid #a48846 !important;
+  border-left:2px solid #C27C45 !important;
   margin:1.6mm 0 !important;
   padding:1.7mm 2mm !important;
 }
@@ -1335,7 +1359,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
 
 .flow-feature-group{
   background:#fff !important;
-  border-left:2px solid #a48846 !important;
+  border-left:2px solid #C27C45 !important;
   padding:1.7mm 2mm !important;
   margin:1.4mm 0 !important;
   color:#151a21 !important;
@@ -1344,7 +1368,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
   display:block !important;
   font-size:9.6pt !important;
   line-height:1.25 !important;
-  color:#0b2d52 !important;
+  color:#1E2328 !important;
   margin-bottom:.8mm !important;
 }
 .flow-feature-group ul{
@@ -1413,7 +1437,7 @@ html, body, button, input, textarea, select, .app, .sheet, .sheet *, .pdf-page, 
   font-size:9.7pt !important;
   line-height:1.25 !important;
   font-weight:700 !important;
-  color:#0b2d52 !important;
+  color:#1E2328 !important;
   margin-bottom:1.1mm !important;
 }
 .paired-continued{
