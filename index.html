@@ -683,12 +683,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
   /* ---------- Zoho Mail (browser sign-in, no secrets in the code) ---------- */
   var ZOHO = { clientId: '1000.FHVX7RAR6HF6N4EJ7254PVS062XZHV', scope: 'ZohoMail.accounts.READ,ZohoMail.messages.CREATE', from: 'info@jsdreamworks.com', key: 'jsd-rs-zoho', dcKey: 'jsd-rs-zoho-dc' };
+  var DEFAULT_PROXY = 'https://zoho-proxy.frosty-queen-622d.workers.dev';
   var redirectUri = location.origin + location.pathname;
   function zohoGet() { try { var z = JSON.parse(localStorage.getItem(ZOHO.key) || 'null'); if (z && z.token && z.exp > Date.now() + 60000) return z; } catch (e) {} return null; }
   function zohoSet(z) { if (z) localStorage.setItem(ZOHO.key, JSON.stringify(z)); else localStorage.removeItem(ZOHO.key); }
   function mailApi(z) {
     var host = z.accounts.replace('https://accounts.', 'mail.');
-    var proxy = (localStorage.getItem('jsd-rs-zoho-proxy') || '').replace(/\/+$/, '');
+    var proxy = (localStorage.getItem('jsd-rs-zoho-proxy') || DEFAULT_PROXY).replace(/\/+$/, '');
     return proxy ? proxy + '/' + host + '/api' : 'https://' + host + '/api';
   }
   function zohoUi() {
@@ -697,7 +698,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     if (z) $('zohoWho').textContent = 'Connected' + (z.fromAddress ? ' as ' + z.fromAddress : '') + '. Sends to ' + ($('email').value.trim() || '(add the client\u2019s email first)') + ' with the PDF attached.';
   }
   $('zohoDc').value = localStorage.getItem(ZOHO.dcKey) || 'https://accounts.zohocloud.ca';
-  $('zohoProxy').value = localStorage.getItem('jsd-rs-zoho-proxy') || '';
+  $('zohoProxy').value = localStorage.getItem('jsd-rs-zoho-proxy') || DEFAULT_PROXY;
   $('zohoProxy').addEventListener('change', function () { var v = $('zohoProxy').value.trim(); if (v && !/^https:\/\/[\w.-]+(\/[\w.-]*)*$/.test(v)) { status('The connector address should start with https://', true); return; } localStorage.setItem('jsd-rs-zoho-proxy', v.replace(/\/+$/, '')); status(v ? 'Zoho connector saved.' : 'Zoho connector removed.'); });
   $('zohoDc').addEventListener('change', function () { localStorage.setItem(ZOHO.dcKey, $('zohoDc').value); });
   $('zohoConnect').addEventListener('click', function () {
@@ -757,7 +758,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       status('Sent \u2713 Emailed ' + name + ' to ' + to + ' from ' + z.fromAddress + '.');
     } catch (e) {
       if (e.status === 401) { zohoSet(null); zohoUi(); throw new Error('Zoho asked to sign in again. Click Connect Zoho Mail, then Send.'); }
-      if (e instanceof TypeError) throw new Error(localStorage.getItem('jsd-rs-zoho-proxy') ? 'Couldn\u2019t reach the Zoho connector. Check its address under Zoho region.' : 'Zoho needs the connector set up first (see Zoho region). For now use \u201cDownload PDF and open email\u201d.');
+      if (e instanceof TypeError) throw new Error(true ? 'Couldn\u2019t reach the Zoho connector. Check its address under Zoho region.' : 'Zoho needs the connector set up first (see Zoho region). For now use \u201cDownload PDF and open email\u201d.');
       throw new Error('Zoho said: ' + e.message);
     } finally { btn.disabled = false; }
   }); });
