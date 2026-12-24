@@ -159,6 +159,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .seg button { font: inherit; font-weight: 600; padding: .6rem 1.2rem; border-radius: 999px; border: 1px solid #C9BFAE; background: #fff; color: var(--ink); cursor: pointer; }
 .seg button[aria-selected="true"] { background: var(--char); color: var(--copper-l); border-color: var(--char); }
 .seg__n { display: inline-block; min-width: 1.5em; padding: 0 .4em; margin-left: 4px; border-radius: 999px; background: rgba(194,124,69,.18); font-size: .78rem; }
+.c-form { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.contact-pick { width: 100%; padding: .55rem .7rem; border: 1px solid #CFC5B4; border-radius: 10px; background: #fff; font: inherit; }
 .lock { max-width: 520px; margin: 40px auto 0; }
 .lock ol { padding-left: 1.2rem; font-size: .9rem; }
 .lock .err-line { color: var(--error); font-size: .88rem; min-height: 1.2em; margin-top: 8px; }
@@ -195,6 +197,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <section class="panel sticky" aria-labelledby="client-title">
       <h2 id="client-title">Client details</h2>
       <form id="client" novalidate autocomplete="off">
+        <div class="field c-pick" hidden><label for="r_contact">Saved client</label><select id="r_contact" class="contact-pick"></select></div>
         <div class="field"><label for="clientName">Contact name</label><input id="clientName" name="clientName" maxlength="80"><div class="err" id="clientName-err" hidden>Add the client's name.</div></div>
         <div class="field"><label for="business">Business name</label><input id="business" name="business" maxlength="80"></div>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="120"><div class="err" id="email-err" hidden>That email doesn't look right.</div></div>
@@ -255,6 +258,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <section class="panel" aria-labelledby="dclient-title">
       <h2 id="dclient-title">Client</h2>
       <form id="dform" novalidate autocomplete="off">
+        <div class="field"><label for="d_contact">Saved client</label><select id="d_contact" class="contact-pick"></select></div>
         <div class="field"><label for="d_client">Contact name</label><input id="d_client" maxlength="80"><div class="err" id="d_client-err" hidden>Add the client's name or business.</div></div>
         <div class="field"><label for="d_business">Business name</label><input id="d_business" maxlength="80"></div>
         <div class="field"><label for="d_address">Address <span class="hint">(optional)</span></label><textarea id="d_address" maxlength="300" style="min-height:64px"></textarea></div>
@@ -309,7 +313,29 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <button type="button" role="tab" data-type="quote" aria-selected="true">Price quotes <span class="seg__n"></span></button>
       <button type="button" role="tab" data-type="invoice" aria-selected="false">Invoices <span class="seg__n"></span></button>
       <button type="button" role="tab" data-type="rec" aria-selected="false">Recommendations <span class="seg__n"></span></button>
+      <button type="button" role="tab" data-type="contacts" aria-selected="false">Contacts <span class="seg__n"></span></button>
     </div>
+    <div id="c_wrap" hidden>
+      <form id="c_form" class="c-form" novalidate autocomplete="off" hidden>
+        <h3 id="c_form-title" style="margin:0 0 8px;font-family:var(--serif)">New contact</h3>
+        <div class="row2">
+          <div class="field"><label for="c_name">Contact name</label><input id="c_name" maxlength="80"></div>
+          <div class="field"><label for="c_business">Business name</label><input id="c_business" maxlength="80"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="c_email">Email</label><input id="c_email" type="email" maxlength="120"></div>
+          <div class="field"><label for="c_phone">Phone</label><input id="c_phone" type="tel" maxlength="30"></div>
+        </div>
+        <div class="field"><label for="c_address">Address <span class="hint">(optional)</span></label><textarea id="c_address" maxlength="300" style="min-height:60px"></textarea></div>
+        <div class="field"><label for="c_note">Private note <span class="hint">(optional, never printed)</span></label><input id="c_note" maxlength="200"></div>
+        <p class="err" id="c_err" hidden>Add a name or business.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--copper btn--small" type="submit">Save contact</button><button class="btn btn--line btn--small" type="button" id="c_cancel">Cancel</button></div>
+      </form>
+      <div class="saved-bar"><input type="search" id="c_q" placeholder="Search contacts" aria-label="Search contacts"><button class="btn btn--teal btn--small" type="button" id="c_new">+ New contact</button></div>
+      <div style="overflow-x:auto"><table class="saved"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody id="c_rows"></tbody></table></div>
+      <p class="hint" id="c_empty" hidden>No contacts yet. Add one here, or save any document and its client is added for you.</p>
+    </div>
+    <div id="d_wrap">
     <div class="saved-bar">
       <input type="search" id="s_q" placeholder="Search by client, business or number" aria-label="Search saved documents">
       <button class="btn btn--line btn--small" type="button" id="s_backup">Download backup</button>
@@ -317,6 +343,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     </div>
     <div style="overflow-x:auto"><table class="saved"><thead><tr><th>Type</th><th>Number</th><th>Client</th><th>Date</th><th class="r">Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="s_rows"></tbody></table></div>
     <p class="hint" id="s_empty" hidden>Nothing here yet. Press Save on any document. Downloading or emailing one saves it too.</p>
+    </div>
     <div class="status" role="status" aria-live="polite"></div>
   </section>
 
@@ -943,24 +970,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
   var REPO_PATH = function () { return '/repos/' + LOCK.owner + '/' + LOCK.repo; };
   async function vaultLoad() {
     var r = await gh(REPO_PATH() + '/contents/' + LOCK.path);
-    if (r.status === 404) { vaultSha = null; return { docs: [], counters: {} }; }
+    if (r.status === 404) { vaultSha = null; return { docs: [], counters: {}, contacts: [] }; }
     if (!r.ok) throw new Error('Couldn\u2019t load your saved documents (GitHub said ' + r.status + ').');
     vaultSha = r.data.sha;
     var o = JSON.parse(b64utf8(r.data.content || '') || '{}');
-    return { docs: o.docs || [], counters: o.counters || {} };
+    return { docs: o.docs || [], counters: o.counters || {}, contacts: o.contacts || [] };
   }
   var saving = Promise.resolve();
   function vaultSave(msg) {
     if (!ghToken || !vault) return saving;
     saving = saving.then(async function () {
       for (var tries = 0; tries < 2; tries++) {
-        var body = { message: msg || 'Update saved documents', content: utf8b64(JSON.stringify({ app: 'jsd-rs', version: 1, docs: vault.docs, counters: vault.counters }, null, 1)) };
+        var body = { message: msg || 'Update saved documents', content: utf8b64(JSON.stringify({ app: 'jsd-rs', version: 1, docs: vault.docs, counters: vault.counters, contacts: vault.contacts || [] }, null, 1)) };
         if (vaultSha) body.sha = vaultSha;
         var r = await gh(REPO_PATH() + '/contents/' + LOCK.path, { method: 'PUT', body: body });
         if (r.ok) { vaultSha = r.data.content.sha; return; }
         if (r.status === 409 || r.status === 422) {
           // Changed somewhere else (another device): merge by document number, newest wins.
           var remote = await vaultLoad();
+          vault.contacts = vault.contacts || []; (remote.contacts || []).forEach(function (c) { var mine = vault.contacts.filter(function (x) { return x.id === c.id; })[0]; if (!mine) vault.contacts.push(c); else if ((c.updated || 0) > (mine.updated || 0)) vault.contacts[vault.contacts.indexOf(mine)] = c; });
           remote.docs.forEach(function (d) { var mine = vault.docs.filter(function (x) { return x.type === d.type && x.number === d.number; })[0]; if (!mine) vault.docs.push(d); else if ((d.updated || 0) > (mine.updated || 0)) vault.docs[vault.docs.indexOf(mine)] = d; });
           Object.keys(remote.counters).forEach(function (k) { vault.counters[k] = Math.max(vault.counters[k] || 0, remote.counters[k] || 0); });
           continue;
@@ -1010,6 +1038,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     $('view-doc').hidden = !(mode === 'quote' || mode === 'invoice');
     $('view-saved').hidden = mode !== 'saved';
     $('view-lock').hidden = true;
+    fillPickers();
     $('mainActions').hidden = mode === 'saved';
     $('appTitle').textContent = TITLES[mode][0]; $('appSub').textContent = TITLES[mode][1];
     $('lockBtn').hidden = !unlocked();
@@ -1288,6 +1317,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     if (i >= 0) { entry.status = entry.statusSet ? entry.status : (vault.docs[i].status || entry.status); entry.created = vault.docs[i].created; vault.docs[i] = entry; }
     else { entry.created = Date.now(); vault.docs.unshift(entry); }
     delete entry.statusSet;
+    autoContact(entry);
     return vaultSave('Save ' + entry.number);
   }
   function saveRec(how) {
@@ -1313,8 +1343,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   /* ---------- saved list ---------- */
   var TYPE_LABEL = { rec: 'Recommendation', quote: 'Quote', invoice: 'Invoice' };
   function renderSaved() {
+    var isC = savedType === 'contacts'; $('c_wrap').hidden = !isC; $('d_wrap').hidden = isC;
+    if (isC) { document.querySelectorAll('.seg [data-type]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.type === 'contacts' ? 'true' : 'false'); }); updateCounts(); renderContacts(); return; }
     var q = $('s_q').value.trim().toLowerCase(), ty = savedType, rows = $('s_rows'); rows.textContent = '';
-    document.querySelectorAll('.seg [data-type]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.type === ty ? 'true' : 'false'); b.querySelector('.seg__n').textContent = (vault.docs || []).filter(function (x) { return x.type === b.dataset.type; }).length; });
+    document.querySelectorAll('.seg [data-type]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.type === ty ? 'true' : 'false'); }); updateCounts();
     var list = (vault.docs || []).filter(function (x) { return (!ty || x.type === ty) && (!q || [x.number, x.client, x.business, x.email].join(' ').toLowerCase().indexOf(q) >= 0); });
     list.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
     $('s_empty').hidden = list.length > 0;
@@ -1409,11 +1441,100 @@ button, input, select, textarea { font: inherit; color: inherit; }
   };
   function A() { return MODE === 'quote' || MODE === 'invoice' ? DOC : REC; }
 
+  /* ---------- contacts ---------- */
+  function contacts() { vault.contacts = vault.contacts || []; return vault.contacts; }
+  function cLabel(c) { return (c.business && c.name ? c.business + ' \u2013 ' + c.name : (c.business || c.name)) + (c.email ? ' (' + c.email + ')' : ''); }
+  function sameContact(a, b) {
+    if (a.email && b.email) return a.email.trim().toLowerCase() === b.email.trim().toLowerCase();
+    return (a.name || '').trim().toLowerCase() === (b.name || '').trim().toLowerCase() && (a.business || '').trim().toLowerCase() === (b.business || '').trim().toLowerCase();
+  }
+  function autoContact(entry) {
+    var d = entry.data || {}, c = { name: (entry.client || '').trim(), business: (entry.business || '').trim(), email: (entry.email || '').trim(), phone: (d.phone || '').trim(), address: (d.address || '').trim() };
+    if (!c.name && !c.business) return;
+    var found = contacts().filter(function (x) { return sameContact(x, c); })[0];
+    if (found) { ['phone', 'address', 'name', 'business'].forEach(function (k) { if (!found[k] && c[k]) found[k] = c[k]; }); return; }
+    c.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); c.updated = Date.now();
+    contacts().push(c); fillPickers();
+  }
+  function updateCounts() {
+    document.querySelectorAll('.seg [data-type]').forEach(function (b) {
+      var t = b.dataset.type; b.querySelector('.seg__n').textContent = t === 'contacts' ? contacts().length : (vault.docs || []).filter(function (x) { return x.type === t; }).length;
+    });
+  }
+  function fillPickers() {
+    var ok = unlocked();
+    document.querySelectorAll('.c-pick').forEach(function (n) { n.hidden = !ok; });
+    if (!ok) return;
+    var list = contacts().slice().sort(function (a, b) { return cLabel(a).localeCompare(cLabel(b)); });
+    document.querySelectorAll('.contact-pick').forEach(function (sel) {
+      sel.textContent = '';
+      sel.appendChild(el('option', { value: '', text: list.length ? 'Choose a saved client\u2026' : 'No saved clients yet' }));
+      list.forEach(function (c) { sel.appendChild(el('option', { value: c.id, text: cLabel(c) })); });
+    });
+  }
+  function byId(id) { return contacts().filter(function (c) { return c.id === id; })[0]; }
+  $('r_contact').addEventListener('change', function () {
+    var c = byId(this.value); if (!c) return;
+    $('clientName').value = c.name || ''; $('business').value = c.business || ''; $('email').value = c.email || ''; $('phone').value = c.phone || '';
+    save(); renderTotals(); this.value = ''; status('Filled in ' + (c.business || c.name) + '.');
+  });
+  $('d_contact').addEventListener('change', function () {
+    var c = byId(this.value); if (!c) return;
+    $('d_client').value = c.name || ''; $('d_business').value = c.business || ''; $('d_email').value = c.email || ''; $('d_phone').value = c.phone || ''; $('d_address').value = c.address || '';
+    docChanged(); this.value = ''; status('Filled in ' + (c.business || c.name) + '.');
+  });
+  var editing = null;
+  var CF = { name: 'c_name', business: 'c_business', email: 'c_email', phone: 'c_phone', address: 'c_address', note: 'c_note' };
+  function openContactForm(c) {
+    editing = c || null;
+    Object.keys(CF).forEach(function (k) { $(CF[k]).value = c ? (c[k] || '') : ''; });
+    $('c_form-title').textContent = c ? 'Edit contact' : 'New contact'; $('c_err').hidden = true;
+    $('c_form').hidden = false; $('c_name').focus();
+  }
+  $('c_new').addEventListener('click', function () { openContactForm(null); });
+  $('c_cancel').addEventListener('click', function () { $('c_form').hidden = true; editing = null; });
+  $('c_form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = {}; Object.keys(CF).forEach(function (k) { c[k] = $(CF[k]).value.trim(); });
+    if (!c.name && !c.business) { $('c_err').hidden = false; $('c_name').focus(); return; }
+    if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) { $('c_err').textContent = 'That email doesn\u2019t look right.'; $('c_err').hidden = false; $('c_email').focus(); return; }
+    c.updated = Date.now();
+    if (editing) Object.assign(editing, c); else { c.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); contacts().push(c); }
+    $('c_form').hidden = true; editing = null;
+    vaultSave('Save contact ' + (c.business || c.name)); fillPickers(); renderSaved(); status('Saved ' + (c.business || c.name) + '.');
+  });
+  $('c_q').addEventListener('input', renderContacts);
+  function startFor(c, type) {
+    if (MODE === 'quote' || MODE === 'invoice') docCollect();
+    var nd = blankDoc(type); nd.client = c.name || ''; nd.business = c.business || ''; nd.email = c.email || ''; nd.phone = c.phone || ''; nd.address = c.address || '';
+    drafts[type] = nd; doc = null; go(type); draftSave(); status('New ' + (type === 'quote' ? 'quote' : 'invoice') + ' for ' + (c.business || c.name) + '.');
+  }
+  function renderContacts() {
+    var q = $('c_q').value.trim().toLowerCase(), rows = $('c_rows'); rows.textContent = '';
+    var list = contacts().filter(function (c) { return !q || [c.name, c.business, c.email, c.phone].join(' ').toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return cLabel(a).localeCompare(cLabel(b)); });
+    $('c_empty').hidden = list.length > 0;
+    list.forEach(function (c) {
+      function btn(t, fn, cls) { var b = el('button', { type: 'button', class: 'btn btn--small ' + (cls || 'btn--line'), text: t }); b.addEventListener('click', fn); return b; }
+      var del = btn('Delete', function () {
+        if (!del.dataset.confirm) { del.dataset.confirm = '1'; del.textContent = 'Tap again'; setTimeout(function () { delete del.dataset.confirm; del.textContent = 'Delete'; }, 4000); return; }
+        vault.contacts = contacts().filter(function (x) { return x !== c; }); vaultSave('Delete contact'); fillPickers(); renderSaved(); status('Deleted ' + (c.business || c.name) + '.');
+      });
+      rows.appendChild(el('tr', {}, [
+        el('td', {}, [el('strong', { text: c.business || c.name }), c.business && c.name ? el('div', { class: 'hint', text: c.name }) : null, c.note ? el('div', { class: 'hint', text: c.note }) : null]),
+        el('td', { text: c.email || '\u2014' }),
+        el('td', { text: c.phone || '\u2014' }),
+        el('td', { class: 'acts-cell' }, [el('div', { class: 'acts' }, [btn('New quote', function () { startFor(c, 'quote'); }, 'btn--teal'), btn('New invoice', function () { startFor(c, 'invoice'); }), btn('Edit', function () { openContactForm(c); }), del])])
+      ]));
+    });
+  }
+
   async function docInit() {
     await resumeSession();
     var h = (location.hash || '').slice(1);
     if (h === 'quote' || h === 'invoice' || h === 'saved') go(h);
     else $('lockBtn').hidden = !unlocked();
+    fillPickers();
   }
 
   load(); render();
