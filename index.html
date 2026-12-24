@@ -215,6 +215,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <option value="https://accounts.zoho.in">India (zoho.in)</option>
           <option value="https://accounts.zoho.com.au">Australia (zoho.com.au)</option>
         </select>
+        <label for="zohoProxy" style="display:block;margin-top:8px">Zoho connector address</label>
+        <input id="zohoProxy" type="url" placeholder="https://zoho-proxy.yourname.workers.dev" style="width:100%;padding:.4rem .6rem;border-radius:8px;border:1px solid #CFC5B4;margin-top:4px">
       </details>
       <hr style="border:0;border-top:1px solid #E3DACB;margin:14px 0">
       <p class="hint" style="margin:0 0 4px">Or send another way:</p>
@@ -627,7 +629,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   }
   async function run(fn) {
     if (!check()) return;
-    try { status('Making the PDF\u2026'); await fn(); } catch (e) { console.error(e); status('Couldn\u2019t make the PDF: ' + e.message, true); }
+    try { status('Making the PDF\u2026'); await fn(); } catch (e) { console.error(e); status(e.message, true); }
   }
   $('previewBtn').addEventListener('click', function () { run(async function () {
     var blob = await pdfBlob(); if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(blob);
@@ -684,13 +686,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   var redirectUri = location.origin + location.pathname;
   function zohoGet() { try { var z = JSON.parse(localStorage.getItem(ZOHO.key) || 'null'); if (z && z.token && z.exp > Date.now() + 60000) return z; } catch (e) {} return null; }
   function zohoSet(z) { if (z) localStorage.setItem(ZOHO.key, JSON.stringify(z)); else localStorage.removeItem(ZOHO.key); }
-  function mailApi(z) { return z.accounts.replace('://accounts.', '://mail.') + '/api'; }
+  function mailApi(z) {
+    var host = z.accounts.replace('https://accounts.', 'mail.');
+    var proxy = (localStorage.getItem('jsd-rs-zoho-proxy') || '').replace(/\/+$/, '');
+    return proxy ? proxy + '/' + host + '/api' : 'https://' + host + '/api';
+  }
   function zohoUi() {
     var z = zohoGet();
     $('zohoOff').hidden = !!z; $('zohoOn').hidden = !z;
     if (z) $('zohoWho').textContent = 'Connected' + (z.fromAddress ? ' as ' + z.fromAddress : '') + '. Sends to ' + ($('email').value.trim() || '(add the client\u2019s email first)') + ' with the PDF attached.';
   }
   $('zohoDc').value = localStorage.getItem(ZOHO.dcKey) || 'https://accounts.zohocloud.ca';
+  $('zohoProxy').value = localStorage.getItem('jsd-rs-zoho-proxy') || '';
+  $('zohoProxy').addEventListener('change', function () { var v = $('zohoProxy').value.trim(); if (v && !/^https:\/\/[\w.-]+(\/[\w.-]*)*$/.test(v)) { status('The connector address should start with https://', true); return; } localStorage.setItem('jsd-rs-zoho-proxy', v.replace(/\/+$/, '')); status(v ? 'Zoho connector saved.' : 'Zoho connector removed.'); });
   $('zohoDc').addEventListener('change', function () { localStorage.setItem(ZOHO.dcKey, $('zohoDc').value); });
   $('zohoConnect').addEventListener('click', function () {
     save();
@@ -749,7 +757,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       status('Sent \u2713 Emailed ' + name + ' to ' + to + ' from ' + z.fromAddress + '.');
     } catch (e) {
       if (e.status === 401) { zohoSet(null); zohoUi(); throw new Error('Zoho asked to sign in again. Click Connect Zoho Mail, then Send.'); }
-      if (e instanceof TypeError) throw new Error('Zoho blocked the request from this page. Use \u201cDownload PDF and open email\u201d for now, and tell Claude.');
+      if (e instanceof TypeError) throw new Error(localStorage.getItem('jsd-rs-zoho-proxy') ? 'Couldn\u2019t reach the Zoho connector. Check its address under Zoho region.' : 'Zoho needs the connector set up first (see Zoho region). For now use \u201cDownload PDF and open email\u201d.');
       throw new Error('Zoho said: ' + e.message);
     } finally { btn.disabled = false; }
   }); });
