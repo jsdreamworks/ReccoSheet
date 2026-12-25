@@ -192,7 +192,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     </nav>
   </header>
 
-  <div class="grid view" id="view-rec">
+  <div class="grid view" id="view-rec" hidden>
     <!-- Client -->
     <section class="panel sticky" aria-labelledby="client-title">
       <h2 id="client-title">Client details</h2>
@@ -233,7 +233,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   <!-- Private: unlock -->
   <section class="panel view lock" id="view-lock" hidden aria-labelledby="lock-title">
     <h2 id="lock-title">Unlock with your GitHub key</h2>
-    <p class="hint">Quotes, invoices and saved documents are private. They're stored in your private GitHub repository <strong>jsdreamworks/jsd-documents</strong>, and only a key with access to it can open them.</p>
+    <p class="hint">This whole tool is private: recommendations, quotes, invoices and saved documents. They're stored in your private GitHub repository <strong>jsdreamworks/jsd-documents</strong>, and only a key with access to it can open them.</p>
     <form id="lockForm" autocomplete="off">
       <div class="field"><label for="lockPass">GitHub fine-grained key</label><input id="lockPass" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
       <label class="check"><input type="checkbox" id="lockRemember" checked> Remember on this device (untick on shared computers)</label>
@@ -1035,7 +1035,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     saved: ['Saved documents', 'Private · your saved quotes, invoices and recommendations']
   };
   function go(mode) {
-    if (mode !== 'rec' && !unlocked()) { showLock(mode); return; }
+    if (!unlocked()) { showLock(mode); return; }
     if (MODE === 'quote' || MODE === 'invoice') docCollect();
     MODE = mode;
     document.querySelectorAll('.nav [data-go]').forEach(function (b) { if (b.dataset.go === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -1056,19 +1056,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
     pendingMode = mode;
     ['view-rec', 'view-doc', 'view-saved'].forEach(function (v) { $(v).hidden = true; });
     $('view-lock').hidden = false; $('mainActions').hidden = true;
-    $('appTitle').textContent = 'Private area'; $('appSub').textContent = 'Quotes, invoices and saved documents need your GitHub key';
+    $('appTitle').textContent = 'Private area'; $('appSub').textContent = 'JS Digital Studio tools · unlock with your GitHub key';
     $('lockErr').textContent = ''; $('lockPass').value = ''; $('lockPass').focus();
   }
   document.querySelectorAll('.nav [data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
   $('lockForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var btn = $('lockGo'); btn.disabled = true; $('lockErr').textContent = 'Checking\u2026';
-    try { await unlock($('lockPass').value, $('lockRemember').checked); $('lockPass').value = ''; $('lockErr').textContent = ''; go(pendingMode === 'rec-save' || !pendingMode ? (pendingMode ? 'rec' : 'quote') : pendingMode); }
+    try { await unlock($('lockPass').value, $('lockRemember').checked); $('lockPass').value = ''; $('lockErr').textContent = ''; go(!pendingMode || pendingMode === 'rec-save' ? 'rec' : pendingMode); }
     catch (err) { $('lockErr').textContent = err.message; }
     btn.disabled = false;
   });
-  $('lockCancel').addEventListener('click', function () { go('rec'); });
-  $('lockBtn').addEventListener('click', function () { saving.then(function () { lockNow(); go('rec'); status('Locked. This device forgot your key and wiped unsaved quote and invoice drafts.'); }); });
+  $('lockCancel').hidden = true;
+  $('lockBtn').addEventListener('click', function () { saving.then(function () { lockNow(); showLock('rec'); $('lockErr').textContent = 'Locked. This device forgot your key and wiped unsaved drafts.'; }); });
 
   /* ---------- quote / invoice editor ---------- */
   var STATUSES = { quote: ['Draft', 'Sent', 'Accepted', 'Declined'], invoice: ['Draft', 'Sent', 'Partly paid', 'Paid', 'Overdue'] };
@@ -1587,8 +1587,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   async function docInit() {
     await resumeSession();
     var h = (location.hash || '').slice(1);
-    if (h === 'quote' || h === 'invoice' || h === 'saved') go(h);
-    else $('lockBtn').hidden = !unlocked();
+    go(h === 'quote' || h === 'invoice' || h === 'saved' ? h : 'rec');
     fillPickers();
   }
 
